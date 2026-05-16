@@ -9,12 +9,6 @@
 #SUBTAB: multLR
 #__________________________________________________________________________________________________________
 SUBTAB_ANOVA <- tabItem(tabName = "TAB_ANOVA",
-
-                      h2("Anova", align = "center"),
-                      h5("Can perform one or two way anova as well as view data in form of boxplots and residual plots.
-                                   View Readme tab for more info.",
-                         align="center"),
-                      br(),
                         column(width=2,
                                offset=10,
                                dropdownButton(

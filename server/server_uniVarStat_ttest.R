@@ -16,11 +16,11 @@
 #One Sample Ttest
 
 #**************************************************
-#updates ttest input variable choices in single option based on items selected in checkbox selct boxes
-observeEvent(input$checkbox, {
+#updates ttest input variable choices in single option based on items selected in main_column_select selct boxes
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "var1",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 output$t_test_results <- renderUI({
@@ -125,21 +125,19 @@ output$ttest_table_out = renderTable({
                  mu = input$ttest_one_nullHypothesis,
                  alternative = input$ttest_alternative_hypothesis,
                  conf.level = 1 - input$ttest_alpha_value)
-  tab = matrix(c(test$method,
-                 round(test$parameter, 2),
+  tab = matrix(c(round(test$parameter, 2),
                  round(test$statistic, 2),
-                 round(test$p.value, 2),
-                 round(test$conf.int[1], 2),
-                 round(test$conf.int[2], 2),
-                 test$null.value,
+                 signif(test$p.value, 4),
+                 paste0("(", round(test$conf.int[1], 2), ", ", round(test$conf.int[2], 2), ")"),
                  test$alternative,
                  input$ttest_alpha_value,
                  #this prints out reject or not if the pvlaue is greater than the alpha value
                  ifelse(test$p.value < input$ttest_alpha_value, "Reject", "Not Reject")), nrow=1)
-  colnames(tab) = c("method","DF","t-statistic","p-value", "c1", "c2", "H_o", "Type", "Sig. Level", "Result")
+  colnames(tab) = c("DF","t-statistic","p-value", "Confidence Interval", "Type", "Sig. Level", "Result")
   rownames(tab) = "Values"
   tab
-})
+}, 
+align = "c")
 
 
 #**************************************************
@@ -147,31 +145,31 @@ output$ttest_table_out = renderTable({
 
 #**************************************************
 #changes input 1 for two sample ttest numerical input
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "two_samp_ttest_var1",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #changes input 2 for two sample ttest numerical input
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "two_samp_ttest_var2",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #changes numerical input for two sample grouped input for ttest
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "two_samp_ttest_numerical_group",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #changes categrocial input for two sample ttest if group input selected
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "two_samp_ttest_categorical_group",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 output$two_samp_ttest_results <- renderUI({
@@ -527,18 +525,15 @@ output$twoSamp_ttest_table_out = renderTable({
                    conf.level = 1 - input$two_samp_ttest_alpha_value,
                    paired = FALSE,
                    var.equal = TRUE)
-    tab = matrix(c(test$method,
-                   round(test$parameter, 2),
+    tab = matrix(c(round(test$parameter, 2),
                    round(test$statistic, 2),
-                   round(test$p.value, 2),
-                   round(test$conf.int[1], 2),
-                   round(test$conf.int[2], 2),
-                   test$null.value,
+                   signif(test$p.value, digits=4),
+                   paste0("(", round(test$conf.int[1], 2), ", ", round(test$conf.int[2], 2), ")"),
                    test$alternative,
                    input$ttest_alpha_value,
                    #this prints out reject or not if the pvlaue is greater than the alpha value
                    ifelse(test$p.value < input$two_samp_ttest_alpha_value, "Reject", "Not Reject")), nrow=1)
-    colnames(tab) = c("method","DF","t-statistic","p-value", "c1", "c2", "H_o", "Type", "Sig. Level", "Result")
+    colnames(tab) = c("DF","t-statistic","p-value", "Confidence Interval", "Type", "Sig. Level", "Result")
     rownames(tab) = "Values"
     tab
   }
@@ -549,49 +544,47 @@ output$twoSamp_ttest_table_out = renderTable({
                    conf.level = 1 - input$two_samp_ttest_alpha_value,
                    paired = FALSE,
                    var.equal = FALSE)
-    tab = matrix(c(test$method,
-                   round(test$parameter, 2),
+    tab = matrix(c(round(test$parameter, 2),
                    round(test$statistic, 2),
-                   round(test$p.value, 2),
-                   round(test$conf.int[1], 2),
-                   round(test$conf.int[2], 2),
-                   test$null.value,
+                   signif(test$p.value, digits=4),
+                   paste0("(", round(test$conf.int[1], 2), ", ", round(test$conf.int[2], 2), ")"),
                    test$alternative,
                    input$ttest_alpha_value,
                    #this prints out reject or not if the pvlaue is greater than the alpha value
                    ifelse(test$p.value < input$two_samp_ttest_alpha_value, "Reject", "Not Reject")), nrow=1)
-    colnames(tab) = c("method","DF","t-statistic","p-value", "c1", "c2", "H_o", "Type", "Sig. Level", "Result")
+    colnames(tab) = c("DF","t-statistic","p-value", "Confidence Interval", "Type", "Sig. Level", "Result")
     rownames(tab) = "Values"
     tab
   }
-})
+}, 
+align = "c")
 
 #**************************************************
 #Paired Two Sample Ttest
 
 #**************************************************
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "paired_ttest_var1",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "paired_ttest_var2",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "paired_ttest_group_numerical",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "paired_ttest_group_categorical",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 
@@ -650,15 +643,15 @@ output$paired_samp_test_results <- renderUI({
   withMathJax(
     tags$b("Basic Data:"),
     br(),
-    paste(c("Difference \\((D) = Sample_2 - Sample_1=\\)", paste(dat2 - dat1, collapse = ", ")), collapse = " "),
+    paste(c("Difference \\((D) = Sample_1 - Sample_2=\\)", paste(dat1 - dat2, collapse = ", ")), collapse = " "),
     br(),
-    paste0("Number of pairs \\(n =\\) ", length(dat1)),
+    paste0("Number of pairs \\(n =\\) ", length(dat2)),
     br(),
-    paste0("\\(\\bar{D} =\\) ", round(mean(dat2 - dat1), 3)),
+    paste0("\\(\\bar{D} =\\) ", round(mean(dat1 - dat2), 3)),
     br(),
-    paste0("\\(s^2_D =\\) ", round(var(dat2 - dat1), 3)),
+    paste0("\\(s^2_D =\\) ", round(var(dat1 - dat2), 3)),
     br(),
-    paste0("\\(s_D =\\) ", round(sd(dat2 - dat1), 3)),
+    paste0("\\(s_D =\\) ", round(sd(dat1 - dat2), 3)),
     br(),
     br(),
     tags$b("Confidence interval"),
@@ -815,21 +808,19 @@ output$paired_ttest_table_out = renderTable({
                  conf.level = 1 - input$paired_ttest_alpha_value,
                  paired = TRUE)
   
-  tab = matrix(c(test$method,
-                 round(test$parameter, 2),
+  tab = matrix(c(round(test$parameter, 2),
                  round(test$statistic, 2),
-                 round(test$p.value, 2),
-                 round(test$conf.int[1], 2),
-                 round(test$conf.int[2], 2),
-                 test$null.value,
+                 signif(test$p.value, digits=4),
+                 paste0("(", round(test$conf.int[1], 2), ", ", round(test$conf.int[2], 2), ")"),
                  test$alternative,
                  input$ttest_alpha_value,
                  #this prints out reject or not if the pvlaue is greater than the alpha value
                  ifelse(test$p.value < input$paired_ttest_alpha_value, "Reject", "Not Reject")), nrow=1)
-  colnames(tab) = c("method","DF","t-statistic","p-value", "c1", "c2", "H_o", "Type", "Sig. Level", "Result")
+  colnames(tab) = c("DF","t-statistic","p-value", "Confidence Interval", "Type", "Sig. Level", "Result")
   rownames(tab) = "Values"
   tab
-})
+}, 
+align = "c")
 
 output$ttest_boxpolot <- renderPlot({
   if(input$sample == 'oneSamp'){
@@ -876,20 +867,20 @@ output$ttest_boxpolot <- renderPlot({
     
     boxplot(x,y)
   }
-  else if(input$sample == "pairedSamp"){
+  else if(input$sample == "pairedSamp"){ #if we have paired sample we shouldn't use a boxplot but instead should use a paired ttest plot
     if(input$ttest_data_input_options == "group_col"){
-      
+
       #get factors of grouping colum
       my_groups <- unique(df_to_use()[[input$paired_ttest_group_categorical]])
-      
+
       #initalize vectors for separation
       x = vector()
       y = vector()
-      
+
       #set indices to count for in separation.
       idx_x = 1;
       idx_y = 1;
-      
+
       #loop to add values from each of the two groups to their respective vectors
       for(i in seq(1:nrow(df_to_use()))){
         if(my_groups[1] == df_to_use()[[input$paired_ttest_group_categorical]][i]){
@@ -903,14 +894,19 @@ output$ttest_boxpolot <- renderPlot({
           idx_y = idx_y + 1
         }
       }
-      
+
     }
     #assign x,y by columns selected if num_col selected
     else if(input$ttest_data_input_options == "num_col"){
       x = df_to_use()[[input$paired_ttest_var1]]
       y = df_to_use()[[input$paired_ttest_var2]]
     }
-    boxplot(x,y)
+    
+    
+    pd <- paired(x, y)
+    plot(pd, type = "profile")
+    # g <- ggpaired(df_to_use(), x = as.numeric(df_to_use()[[input$paired_ttest_var1]]), 
+    #                                y = as.numeric(df_to_use()[[input$paired_ttest_var2]]))
   }
   
   #render help data input file for ttest test

@@ -1,10 +1,10 @@
 #server for Cox regression for survival
 
 #updates initial var tab - time
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updatePickerInput(session,
                     "COX_Select_time",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates initial var tab - censoring variable
@@ -12,7 +12,7 @@ observeEvent(input$COX_Select_time, {
   updatePickerInput(session,
                     "COX_Select_censor",
                     #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$checkbox[!(input$checkbox %in% input$COX_Select_time)])
+                    choices = input$main_column_select[!(input$main_column_select %in% input$COX_Select_time)])
 })
 
 #updates initial var tab - covariates
@@ -20,7 +20,7 @@ observeEvent(input$COX_Select_censor, {
   updatePickerInput(session,
                     "COX_Select_covars",
                     #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$checkbox[!(input$checkbox %in% input$COX_Select_censor)])
+                    choices = input$main_column_select[!(input$main_column_select %in% input$COX_Select_censor)])
 })
 
 #---------------------------------------------------------

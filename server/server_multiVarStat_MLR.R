@@ -11,10 +11,10 @@
 #__________________________________________________________________________________________________________
 #__________________________________________________________________________________________________________
 #updates initial var tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updatePickerInput(session,
                     "MLR_Select_D",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates multi var select in MLR
@@ -22,7 +22,7 @@ observeEvent(input$MLR_Select_D, {
   updatePickerInput(session,
                     "MLR_Select_multVars",
                     #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$checkbox[!(input$checkbox %in% input$MLR_Select_D)])
+                    choices = input$main_column_select[!(input$main_column_select %in% input$MLR_Select_D)])
 })
 
 observeEvent(input$MLR_Select_multVars, {
@@ -99,6 +99,16 @@ observeEvent(input$MLR_Select_CategoricalVar, {
                    selected=NULL)
 })
 
+observeEvent(input$MLR_join_together_button, {
+  updateMultiInput(session,
+                   "MLR_multiInput_finalVars",
+                   #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
+                   choices = my_MLR_choices(),
+                   selected=NULL)
+})
+
+
+
 #This event adds multiply terms to a vector and stores those values as the output
 #ex.  selectinput1: Var1, selectInput2: Var2. Press Button -> Result = "Var1*Var2"
 MLR_multiply_terms <- eventReactive(input$MLR_join_together_button, {
@@ -108,7 +118,9 @@ MLR_multiply_terms <- eventReactive(input$MLR_join_together_button, {
   values_to_multiply <<- append(values_to_multiply, new_term) #add string to vector
   return(values_to_multiply)
 })
-
+# observe({print(MLR_multiply_terms())})
+# observe({print(vector_of_multipled_terms_to_transfer_MLR())})
+# observe({print(my_MLR_choices())})
 #This is a variable to get around the eventReactive in MLR_multiply_terms
 #If I use MLR_multipl_terms directly in my_MLR_choices, the multiINput will not generate until a button is pressed
 #which is unideal.  This gets around that by createding a variable outside of that button press and takes its value if pressed
@@ -173,7 +185,7 @@ output$MLR_code_Out <- renderPrint({
     }else(phrase = paste(phrase, X[i], "+", sep=" "))
   }
   MLR_formula = paste("lm(", paste(y, "~", phrase, sep=" "), ")", sep="")
-  print(MLR_formula)
+  cat(MLR_formula)
 })
 
 #prints MLR summary to text output
@@ -261,8 +273,18 @@ output$download_MLR_summaryFactorList_pdf <- downloadHandler(
 
 output$MLR_GtSummary_table <- gt::render_gt({
   req(MLR_Output())
-  #table <- MLR_Output() %>% as_gt()
-  t1 <- tbl_regression(MLR_Output()) %>% as_gt()
+  MLR_Output() %>% 
+    tbl_regression(pvalue_fun = function(x) style_pvalue(x, digits = 1)) %>%
+    as_gt()
+  # gtsummary::style_pvalue(x, digits = 2)
+  # t1 <- tbl_regression(MLR_Output()
+  #                      #,pvalue_fun = ~style_pvalue(.x, digits = 3)
+  #                      ) %>% 
+  #   as_gt()
+})
+
+output$MLR_TESTPLOT <- renderPlot({
+  plot_model(MLR_Output())
 })
 
 output$MLR_finalfit_LM <- renderDataTable({

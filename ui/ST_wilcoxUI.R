@@ -2,7 +2,7 @@
 #-------------------------------------------------------------------------
 #  Justin Womack
 #  September 13, 2020
-#  Last Update: September 13, 2020
+#  Last Update: May 9th, 2021
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 #__________________________________________________________________________________________________________
@@ -10,9 +10,8 @@
 #__________________________________________________________________________________________________________
 SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX", 
                          fluidRow(
-                           column(width=10,
-                                  tags$h2("Wilcoxon Test")),
                            column(width=2,
+                                  offset = 10,
                                   dropdownButton(
                                     status="info",
                                     icon=icon("info"),
@@ -27,7 +26,7 @@ SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX",
                                             height="50%",
                                             align=""), style="text-align: center;"),
                                     h4("I willl put help information here and try to put a pp slide here to see how it looks")
-                                    ),
+                                  ),
                                   align="right")
                          ),
                          hr(),
@@ -48,25 +47,25 @@ SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX",
                                                                choices = c("Numerical" = "num_col",
                                                                            "Grouped" = "group_col")))
                                     ), #end FluidRow
-                                  
-                                   #set up inputs for condition that numerical data is used (2 cols of numerical)
-                                   conditionalPanel(condition="input.wilcox_data_import_options=='num_col'",
-                                                    #select inputs for the test           
-                                                    selectInput(inputId= "wilcox_input1",
-                                                                label = "Select 1st Column Input",
-                                                                choices = ""),
-                                                    selectInput(inputId="wilcox_input2",
-                                                                label="Select 2nd Column Input", 
-                                                                choices="")),
-                                   #set up conditional Input for grouped data option
-                                   conditionalPanel(condition="input.wilcox_data_import_options=='group_col'",
-                                                    selectInput(inputId="wilcox_group_numerical",
-                                                                label = "Select Column of Numerical Data",
-                                                                choices = ""),
-                                                    selectInput(inputId="wilcox_group_categorical",
-                                                                label="Select Column Containing Groups",
-                                                                choices = ""))
-
+                                    
+                                    #set up inputs for condition that numerical data is used (2 cols of numerical)
+                                    conditionalPanel(condition="input.wilcox_data_import_options=='num_col'",
+                                                     #select inputs for the test           
+                                                     selectInput(inputId= "wilcox_input1",
+                                                                 label = "Select 1st Column Input",
+                                                                 choices = ""),
+                                                     selectInput(inputId="wilcox_input2",
+                                                                 label="Select 2nd Column Input", 
+                                                                 choices="")),
+                                    #set up conditional Input for grouped data option
+                                    conditionalPanel(condition="input.wilcox_data_import_options=='group_col'",
+                                                     selectInput(inputId="wilcox_group_numerical",
+                                                                 label = "Select Column of Numerical Data",
+                                                                 choices = ""),
+                                                     selectInput(inputId="wilcox_group_categorical",
+                                                                 label="Select Column Containing Groups",
+                                                                 choices = ""))
+                                    
                                   ) #end Box
                            ), #end Column
                            column(width=8,
@@ -92,5 +91,5 @@ SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX",
                            ) #end column
                          )#end FluidRow
                          
-                             
+                         
 ) #end tabItem

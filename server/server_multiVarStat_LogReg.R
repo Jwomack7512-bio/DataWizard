@@ -12,10 +12,10 @@
 
 
 # #updates initial var tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updatePickerInput(session,
                     "LogReg_Select_D",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates multi var select in MLR
@@ -23,7 +23,7 @@ observeEvent(input$LogReg_Select_D, {
   updatePickerInput(session,
                     "LogReg_Select_multVars",
                     #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$checkbox[!(input$checkbox %in% input$LogReg_Select_D)])
+                    choices = input$main_column_select[!(input$main_column_select %in% input$LogReg_Select_D)])
 })
 
 observeEvent(input$LogReg_Select_multVars, {
@@ -100,6 +100,15 @@ observeEvent(input$LogReg_Select_CategoricalVar, {
                    selected=NULL)
 })
 
+
+observeEvent(input$LogReg_join_together_button, {
+  updateMultiInput(session,
+                   "LogReg_multiInput_finalVars",
+                   #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
+                   choices = my_LogReg_choices(),
+                   selected=NULL)
+})
+
 #Creates multiINput in "final selection" to allow users to pick final elements for MLR
 # output$LogReg_multiInput_finalVars = renderUI(
 #   multiInput(inputId = "LogReg_multiInput_finalVars",
@@ -161,6 +170,40 @@ my_LogReg_choices <- reactive({
 LogReg_Output <- eventReactive(input$LogReg_run_button, {
   y = input$LogReg_Select_D # set first var y ~ stuff....
   X = input$LogReg_multiInput_finalVars # "stuff" where it can be "x1 + x2 + as.factor(x3) + x4*x5 + ..."
+  
+  log_final_data <- df_to_use()
+  column_to_check <- log_final_data[[y]]
+  observe({print(column_to_check)})
+  #observe({print(log_final_data)})
+  if(0 %in% unique(column_to_check) & 1 %in% unique(column_to_check))
+  {
+    #pass
+    observe({print("First check has been passed")})
+  }
+  else
+  {#Convert column to 0 and 1's to be used
+    #check to make sure column consists of two levels
+    column_to_check_removed_na <-  column_to_check[!is.na(column_to_check)]
+    observe({print(column_to_check_removed_na)})
+    if(length(unique(column_to_check_removed_na)) != 2)
+    {
+      observe({print("Second check has been passed")})
+      
+      #popup that tells user this column of data cannot be used for logistic regression
+      session$sendCustomMessage(type = 'testmessage',
+                                message = 'Data does not have proper formatting and should not be run')
+    }
+    else
+    {#perform conversion
+      observe({print("3rd check has been passed")})
+      
+      new_column <- as.numeric(as.factor(log_final_data[[y]]))-1
+      log_final_data[[y]] <- new_column
+      observe({print(log_final_data)})
+    }
+  }
+  observe({print("4th check has been passed")})
+  
   #for loop to put X in a Pasteable formula form
   phrase = "" #initalize
   for(i in seq(length(X))){
@@ -169,7 +212,7 @@ LogReg_Output <- eventReactive(input$LogReg_run_button, {
     }else(phrase = paste(phrase, X[i], "+", sep=""))
   }
   LogReg_formula = paste(y, "~", phrase, sep="") #paste together final formula for regression
-  out <- glm(as.formula(LogReg_formula), family= binomial, data=df_to_use()) #run multi Linear regression
+  out <- glm(as.formula(LogReg_formula), family= binomial, data=log_final_data) #run multi Linear regression
 })
 
 #this prints the "lm(y~x)" statement to a text output for the user to see
@@ -185,8 +228,8 @@ output$LogReg_code_Out <- renderPrint({
       phrase = paste(phrase, X[i], sep=" ")
     }else(phrase = paste(phrase, X[i], "+", sep=" "))
   }
-  LogReg_formula = paste("glm(", paste(y, "~", phrase, sep=" "), ")", sep="")
-  print(LogReg_formula)
+  LogReg_formula = paste("glm(", paste(y, "~", phrase, sep=" "), ", family=binomial)", sep="")
+  cat(LogReg_formula)
 })
 
 #prints LogReg summary to text output
@@ -210,10 +253,54 @@ output$LogReg_Plots <- renderPlot({
 )
 
 output$LogReg_summaryFactorList_OR_Plot <- renderPlot({
-  req(LogReg_Output())
-  dep = input$LogReg_Select_D
-  exp = input$LogReg_multiInput_finalVars
-  out <- finalfit::ff_plot(df_to_use(), dependent = dep, explanatory = exp)
+  # req(LogReg_Output())
+  # dependent = input$LogReg_Select_D
+  # explanatory = input$LogReg_multiInput_finalVars
+  # # out <- finalfit::ff_plot(df_to_use(), dependent = dep, explanatory = exp)
+  # log_final_data <- df_to_use()
+  # column_to_check <- log_final_data[[dependent]]
+  # observe({print(column_to_check)})
+  # #observe({print(log_final_data)})
+  # if(0 %in% unique(column_to_check) & 1 %in% unique(column_to_check))
+  # {
+  #   #pass
+  # }
+  # else
+  # {#Convert column to 0 and 1's to be used
+  #   new_column <- as.numeric(as.factor(log_final_data[[dependent]]))-1
+  #   log_final_data[[dependent]] <- new_column
+  # }
+  # log_final_data %>%
+  #   or_plot(dependent, explanatory)
+  plot_model(LogReg_Output())
+  })
+
+output$LogReg_ROC_plot <- renderPlot({
+  req(LogReg_Output)
+  dependent = input$LogReg_Select_D
+  log_final_data <- df_to_use()
+  column_to_check <- log_final_data[[dependent]]
+  #observe({print(log_final_data)})
+  if(0 %in% unique(column_to_check) & 1 %in% unique(column_to_check))
+  {
+    #pass
+  }
+  else
+  {#Convert column to 0 and 1's to be used
+    new_column <- as.numeric(as.factor(log_final_data[[dependent]]))-1
+    log_final_data[[dependent]] <- new_column
+  }
+  
+  
+  ID <- seq(length(log_final_data[[dependent]]))
+  response = log_final_data[[dependent]]
+  prob <- LogReg_Output()$fitted.value  
+  AUC_data <- cbind(ID, response, prob)
+  #observe({print(AUC_data)})
+  auc.roc.plot(AUC_data)
+  
+  
+  
 })
 
 output$LogReg_GtSummary_table <- gt::render_gt({
@@ -272,3 +359,31 @@ output$LogReg_summaryFactorList_finalfit <- renderDataTable({
                   scrollX = TRUE,
                   scrollY = "500px"))
 })
+
+
+#---------------------------------------
+#check if column is already 0 and ones
+# log_final_data <- df_to_use()
+# column_to_check <- log_final_data[[y]]
+# observe({print(column_to_check)})
+# observe({print(log_final_data)})
+# if(0 %in% unique(column_to_check & 1 %in% unique(column_to_check)))
+# {
+#   #pass
+# }
+# else
+# {#Convert column to 0 and 1's to be used
+#   #check to make sure column consists of two levels
+#   if(length(unique(column_to_check)) != 2)
+#   {
+#     #popup that tells user this column of data cannot be used for logistic regression
+#     session$sendCustomMessage(type = 'testmessage',
+#                               message = 'Data does not have proper formatting and should not be run')
+#   }
+#   else
+#   {#perform conversion
+#     new_column <- as.numeric(as.factor(log_final_data[[y]]))-1
+#     log_final_data[[y]] <- new_column
+#     observe({print(log_final_data)})
+#   }
+# }

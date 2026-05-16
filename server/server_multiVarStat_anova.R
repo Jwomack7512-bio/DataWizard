@@ -11,10 +11,10 @@
 # #__________________________________________________________________________________________________________
 #
 #updates initial var tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updatePickerInput(session,
                     "anova_Select_D",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates multi var select in MLR
@@ -22,7 +22,7 @@ observeEvent(input$anova_Select_D, {
   updatePickerInput(session,
                     "anova_Select_multVars",
                     #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$checkbox[!(input$checkbox %in% input$anova_Select_D)])
+                    choices = input$main_column_select[!(input$main_column_select %in% input$anova_Select_D)])
 })
 
 observeEvent(input$anova_Select_multVars, {
@@ -195,7 +195,7 @@ get_factors <- reactive ({
 })
 
 output$anova_dataview <- renderPrint({
-  req(input$checkbox)
+  req(input$main_column_select)
   print(df_to_use())
 }) #end output$anova_dataview
 

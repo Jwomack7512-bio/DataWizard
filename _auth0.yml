@@ -1,0 +1,7 @@
+name: myApp
+remote_url:  https://dev.shiny.ctsi.mcw.edu/apps/data-explorer/
+auth0_config:
+  api_url: https://dev-s83zyloo.us.auth0.com
+  credentials:
+    key: NVtoQY93BdDonzjbIg2diN9E09ouOGzD
+    secret: IWCa-a317TXVJScZNPbav4wLRJY7zJOl14KgPHST1Lod-XGA0NcLvrOjDbbEIyHc

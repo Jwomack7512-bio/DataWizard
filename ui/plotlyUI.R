@@ -2,7 +2,7 @@
 #-------------------------------------------------------------------------
 #  Justin Womack
 #  August 24, 2020
-#  Last Update: Septempber 27, 2020
+#  Last Update: August 24, 2020
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
@@ -15,8 +15,7 @@ TAB_PLOTLY <- tabItem(tabName = "TAB_PLOTLY",
                                                         "Histogram",
                                                         "Boxplot",
                                                         "Violin", 
-                                                        "Line",
-                                                        "Bar"),
+                                                        "Line"),
                                             status = "primary"),
                           plotlyOutput('plotlyPlot')
 )

@@ -12,31 +12,31 @@
 #__________________________________________________________________________________________________________
 
 #updates wilcox values to match datamanagement tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "wilcox_input1",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates wilcox values to match datamanagement tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "wilcox_input2",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates wilcox group values (numerical) to match datamanagement tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "wilcox_group_numerical",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates wilcox group values (categorical) to match datamanagement tab
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "wilcox_group_categorical",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 

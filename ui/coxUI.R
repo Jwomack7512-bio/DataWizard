@@ -8,9 +8,8 @@
 
 TAB_COX_SURVIVAL <- tabItem(tabName = "TAB_COX_SURVIVAL",
                             fluidRow(
-                              column(width=10,
-                                     tags$h2("Cox Survival Model")),
                               column(width=2,
+                                     offset = 10,
                                      dropdownButton(
                                        status="info",
                                        icon=icon("info"),
@@ -102,7 +101,7 @@ TAB_COX_SURVIVAL <- tabItem(tabName = "TAB_COX_SURVIVAL",
                               column(width=12,
                                      #box to display the different type of plots available
                                      box(
-                                       title="Plots", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
+                                       title=NULL, status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
                                        tabBox(
                                          title=NULL,
                                          width = 12,

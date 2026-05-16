@@ -13,18 +13,18 @@
 
 #adds values to chi squared input 1 for whateverhappens in the data management tab
 #the user should select a row of categorical variables with 2 var in it
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "chisquared_input1",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #adds values to chidquared input 2 for whateverhappens in the data management tab
 #Same as the previous 2 different categorical variables
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session,
                     "chisquared_input2",
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #creates a reactive data frame from the two selected columns of the data which will be used

@@ -11,24 +11,24 @@
 #__________________________________________________________________________________________________________
 #__________________________________________________________________________________________________________
 
-#updates filter_2 variable choices based on items selected in checkbox selct boxes
-observeEvent(input$checkbox, {
+#updates filter_2 variable choices based on items selected in main_column_select selct boxes
+observeEvent(input$main_column_select, {
   updateSelectInput(session, 
                     "KM_time_var", 
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session, 
                     "KM_censor_var", 
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 #updates selectInput for single var choice in KM plot
-observeEvent(input$checkbox, {
+observeEvent(input$main_column_select, {
   updateSelectInput(session, 
                     "KM_grouping_var", 
-                    choices = input$checkbox)
+                    choices = input$main_column_select)
 })
 
 

@@ -1,24 +1,16 @@
-/* changes the font of the tab box titles */
-.nav-tabs {
-  font-size: 18px;
+/*These three tags make it so the fancy buttons on the homepage are highlighted on hover*/
+#HOME_to_create_database:hover{
+        filter: brightness(50%);
 }
 
-/* dropdown buttons for inputs, axis options, downloads */
-/*.dropdown-toggle.btn-primary {
-  size: 50px;
-}*/
-.btn {
-	padding: 20px 35px;
-	font-size: 14px;
+#HOME_to_load_database:hover{
+        filter: brightness(50%);
 }
 
-/*Increases teh size of the box titles*/
-.box-header h3.box-title {
-   /*font-weight: bold;*/
-   font-size: 24px;
+#Home_to_load_datatable:hover{
+        filter: brightness(50%);
 }
-
-/*Increase the size of all text inside boxes*/
-.box{
-	font-size: 18px;
+                                
+#multiview_tables{
+	text-align:center;
 }

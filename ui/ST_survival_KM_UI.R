@@ -7,8 +7,6 @@
 #-------------------------------------------------------------------------
 
 TAB_KAPLAN_MEIER <- tabItem(tabName = "TAB_KAPLAN_MEIER", 
-                         tags$h2("Kaplan Meier"),
-                         br(),
                          fluidRow(
                            column(width=9,
                                   fluidRow(
@@ -119,7 +117,7 @@ TAB_KAPLAN_MEIER <- tabItem(tabName = "TAB_KAPLAN_MEIER",
                                                                      ,value = FALSE)
                                     )#end conditional panel
                                     ,actionButton(inputId = "KM_plOt_button"
-                                                  ,label = "PLOT")
+                                                  ,label = "Plot")
                                     ) #end box
                            ) #endColumn
                          ), #end FluidRow
