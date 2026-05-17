@@ -117,7 +117,10 @@ SUBTAB_LOGREG <- tabItem(tabName = "TAB_LogReg",
                                       tabPanel("OR Plot",
                                                shinycssloaders::withSpinner(plotOutput("LogReg_summaryFactorList_OR_Plot")))
                                       ,tabPanel("ROC"
-                                                ,shinycssloaders::withSpinner(plotOutput("LogReg_ROC_plot")))
+                                                ,shinycssloaders::withSpinner(plotOutput("LogReg_ROC_plot"))
+                                                ,br()
+                                                ,tags$b("AUC:")
+                                                ,verbatimTextOutput("LogReg_AUC"))
                                     ) #end Tabbox
                                     
                                     

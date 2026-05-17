@@ -912,13 +912,94 @@ output$ttest_boxpolot <- renderPlot({
     
     list(src=filename)
   }, deleteFile=FALSE)
-  
+
   # output$chisquared_data_help <- renderImage({
   #   filename <- normalizePath(file.path("./images/chisquared_data_help.JPG"))
   #
   #   list(src=filename)
   #
   # }, deleteFile=FALSE)
-  
+
+})
+
+output$ttest_shapiro <- renderPrint({
+  if (input$sample == "oneSamp") {
+    shapiro.test(df_to_use()[[input$var1]])
+  } else if (input$sample == "twoSamp") {
+    if (input$ttest_data_input_options == "group_col") {
+      num <- df_to_use()[[input$two_samp_ttest_numerical_group]]
+      cat <- df_to_use()[[input$two_samp_ttest_categorical_group]]
+      groups <- unique(cat)
+      cat("Group", as.character(groups[1]), ":\n")
+      print(shapiro.test(num[cat == groups[1]]))
+      cat("Group", as.character(groups[2]), ":\n")
+      print(shapiro.test(num[cat == groups[2]]))
+    } else {
+      cat("Variable 1:\n")
+      print(shapiro.test(df_to_use()[[input$two_samp_ttest_var1]]))
+      cat("Variable 2:\n")
+      print(shapiro.test(df_to_use()[[input$two_samp_ttest_var2]]))
+    }
+  } else if (input$sample == "pairedSamp") {
+    if (input$ttest_data_input_options == "group_col") {
+      num <- df_to_use()[[input$paired_ttest_group_numerical]]
+      cat_var <- df_to_use()[[input$paired_ttest_group_categorical]]
+      groups <- unique(cat_var)
+      diffs <- num[cat_var == groups[1]] - num[cat_var == groups[2]]
+    } else {
+      diffs <- df_to_use()[[input$paired_ttest_var1]] - df_to_use()[[input$paired_ttest_var2]]
+    }
+    cat("Shapiro-Wilk on differences:\n")
+    print(shapiro.test(diffs))
+  }
+})
+
+output$ttest_levene <- renderPrint({
+  if (input$sample == "twoSamp") {
+    if (input$ttest_data_input_options == "group_col") {
+      levene_test(df_to_use(),
+                  as.formula(paste(input$two_samp_ttest_numerical_group, "~",
+                                   input$two_samp_ttest_categorical_group)))
+    } else {
+      num_col <- c(df_to_use()[[input$two_samp_ttest_var1]],
+                   df_to_use()[[input$two_samp_ttest_var2]])
+      grp_col <- factor(rep(c(input$two_samp_ttest_var1, input$two_samp_ttest_var2),
+                            c(length(df_to_use()[[input$two_samp_ttest_var1]]),
+                              length(df_to_use()[[input$two_samp_ttest_var2]]))))
+      levene_test(data.frame(y = num_col, g = grp_col), y ~ g)
+    }
+  } else if (input$sample == "pairedSamp") {
+    cat("Levene's test is not applicable for paired samples.\n")
+  }
+})
+
+output$ttest_effect_size <- renderPrint({
+  if (input$sample == "oneSamp") {
+    cohens_d(df_to_use()[[input$var1]], mu = input$ttest_one_nullHypothesis)
+  } else if (input$sample == "twoSamp") {
+    if (input$ttest_data_input_options == "group_col") {
+      num <- df_to_use()[[input$two_samp_ttest_numerical_group]]
+      cat <- df_to_use()[[input$two_samp_ttest_categorical_group]]
+      groups <- unique(cat)
+      x <- num[cat == groups[1]]
+      y <- num[cat == groups[2]]
+    } else {
+      x <- df_to_use()[[input$two_samp_ttest_var1]]
+      y <- df_to_use()[[input$two_samp_ttest_var2]]
+    }
+    cohens_d(x, y)
+  } else if (input$sample == "pairedSamp") {
+    if (input$ttest_data_input_options == "group_col") {
+      num <- df_to_use()[[input$paired_ttest_group_numerical]]
+      cat <- df_to_use()[[input$paired_ttest_group_categorical]]
+      groups <- unique(cat)
+      x <- num[cat == groups[1]]
+      y <- num[cat == groups[2]]
+    } else {
+      x <- df_to_use()[[input$paired_ttest_var1]]
+      y <- df_to_use()[[input$paired_ttest_var2]]
+    }
+    cohens_d(x, y, paired = TRUE)
+  }
 })
 

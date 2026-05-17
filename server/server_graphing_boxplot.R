@@ -192,7 +192,14 @@ plotBoxplotInput <- function() {
   if (input$boxplot_plot_jitterplot) {
     g_boxplot <- g_boxplot + geom_jitter(shape = 16, position = position_jitter(0.2))
   } else {g_boxplot <- g_boxplot}
-  
+
+  #significance brackets using ggpubr (grouped mode only)
+  if (isTRUE(input$boxplot_show_significance) && input$boxplot_single_or_group == "group") {
+    g_boxplot <- g_boxplot +
+      stat_compare_means(method = input$boxplot_sig_test,
+                         label  = input$boxplot_sig_label)
+  }
+
   if ((input$boxplot_single_var == "" & input$boxplot_single_or_group == "single") |
       (input$boxplot_single_or_group == "group" & (input$boxplot_factor_var == "" | input$boxplot_var == ""))) {
     g_boxplot <- g_boxplot +
@@ -218,6 +225,15 @@ plotBoxplotInput <- function() {
             ,axis.text.y = element_text(size = input$boxplot_y_axis_text_size)
       )
   }
+
+  if (isTRUE(input$boxplot_axis_confirm)) {
+    g_boxplot <- g_boxplot + coord_cartesian(ylim = c(input$boxplot_yaxis_min, input$boxplot_yaxis_max))
+  }
+
+  if (isTRUE(input$boxplot_log_x)) g_boxplot <- g_boxplot + scale_x_log10()
+  if (isTRUE(input$boxplot_log_y)) g_boxplot <- g_boxplot + scale_y_log10()
+
+  g_boxplot
 }
 
 #create boxplot plot using ggplot

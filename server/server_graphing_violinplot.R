@@ -229,6 +229,14 @@ plotViolinInput <- function() {
   } else{
     g_violin <- g_violin
   }
+
+  #significance brackets using ggpubr (grouped mode only)
+  if (isTRUE(input$violin_show_significance) && input$violinplot_single_or_group == "group") {
+    g_violin <- g_violin +
+      stat_compare_means(method = input$violin_sig_test,
+                         label  = input$violin_sig_label)
+  }
+
   if ((input$violin_single_var == "" & input$violinplot_single_or_group == "single") |
       (input$violinplot_single_or_group == "group" & (input$violin_factor_var == "" | input$violin_var == ""))) {
     g_violin <- g_violin +
@@ -275,7 +283,15 @@ plotViolinInput <- function() {
         ,axis.text.y = element_text(size = input$violin_y_axis_text_size)
       )
   }
-  
+
+  if (isTRUE(input$violin_axis_confirm)) {
+    g_violin <- g_violin + coord_cartesian(ylim = c(input$violin_yaxis_min, input$violin_yaxis_max))
+  }
+
+  if (isTRUE(input$violin_log_x)) g_violin <- g_violin + scale_x_log10()
+  if (isTRUE(input$violin_log_y)) g_violin <- g_violin + scale_y_log10()
+
+  g_violin
 }
 
 

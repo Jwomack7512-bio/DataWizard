@@ -56,7 +56,8 @@ SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
                                                                           label = "Edit",
                                                                           choices = c("Labels" = "Labels"
                                                                                     ,"Size" = "Size"
-                                                                                    ,"Position" = "Position")),
+                                                                                    ,"Position" = "Position"
+                                                                                    ,"Range" = "Range")),
                                                         conditionalPanel(condition = "input.violin_axis_options == 'Labels'",
                                                                          textInput(inputId = "violin_title", 
                                                                                    label = "Title", 
@@ -111,7 +112,14 @@ SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
                                                                                        ,max = 1
                                                                                        ,value = 0.5
                                                                                        ,step = 0.1)
-                                                                          
+                                                                          ,hr()
+                                                                          ,prettyCheckbox(inputId = "violin_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                          ,prettyCheckbox(inputId = "violin_log_y", label = "Log Scale (Y)", value = FALSE)
+                                                        )
+                                                        ,conditionalPanel(condition = "input.violin_axis_options == 'Range'"
+                                                                          ,numericInput(inputId = "violin_yaxis_min", label = "Y Min", value = 0)
+                                                                          ,numericInput(inputId = "violin_yaxis_max", label = "Y Max", value = 100)
+                                                                          ,switchInput(inputId = "violin_axis_confirm", label = "Apply Range", labelWidth = "80px")
                                                         )
                                          ) #end Dropdown Button
                                          ), #end div
@@ -209,7 +217,26 @@ SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
                                                                                     step = 0.1)))),
                                        prettyCheckbox(inputId = "violin_plot_jitterplot",
                                                       label = "Add Jitter DotPlot Inside",
-                                                      value = FALSE))
+                                                      value = FALSE),
+                                       hr(),
+                                       prettyCheckbox(inputId="violin_show_significance",
+                                                      label="Show Significance",
+                                                      value=FALSE),
+                                       conditionalPanel(
+                                         condition="input.violin_show_significance == true",
+                                         selectInput(inputId="violin_sig_test",
+                                                     label="Comparison Test",
+                                                     choices=c("Wilcoxon"="wilcox.test",
+                                                               "t-test"="t.test",
+                                                               "ANOVA"="anova",
+                                                               "Kruskal-Wallis"="kruskal.test")),
+                                         radioGroupButtons(inputId="violin_sig_label",
+                                                           label="Label Style",
+                                                           choices=c("Asterisks"="p.signif",
+                                                                     "p-value"="p.format"),
+                                                           selected="p.signif",
+                                                           status="primary")
+                                       ))
                             ) #endColumn
                           ), #end FluidRow
                             br(),

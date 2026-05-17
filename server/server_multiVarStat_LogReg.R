@@ -293,6 +293,21 @@ output$LogReg_ROC_plot <- renderPlot({
   
 })
 
+output$LogReg_AUC <- renderPrint({
+  req(LogReg_Output())
+  dependent <- input$LogReg_Select_D
+  log_final_data <- df_to_use()
+  column_to_check <- log_final_data[[dependent]]
+  if (!(0 %in% unique(column_to_check) & 1 %in% unique(column_to_check))) {
+    log_final_data[[dependent]] <- as.numeric(as.factor(log_final_data[[dependent]])) - 1
+  }
+  roc_obj <- pROC::roc(log_final_data[[dependent]], LogReg_Output()$fitted.values, quiet = TRUE)
+  cat(sprintf("AUC = %.4f\n95%% CI: %.4f - %.4f\n",
+              as.numeric(pROC::auc(roc_obj)),
+              as.numeric(pROC::ci.auc(roc_obj)[1]),
+              as.numeric(pROC::ci.auc(roc_obj)[3])))
+})
+
 output$LogReg_GtSummary_table <- gt::render_gt({
   req(LogReg_Output())
   #table <- MLR_Output() %>% as_gt()

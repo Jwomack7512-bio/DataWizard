@@ -72,12 +72,14 @@ output$cs_prop_table = renderPrint({
 
 #output of chisquared results
 output$cs_results <- renderPrint({
-  
   user_data <- cs_data()
-  
-  if(input$cs_yates_correction_box){cs <- chisq.test(user_data, correct=TRUE)}
-  else{ cs <- chisq.test(user_data, correct=FALSE)}
-  print(cs)
+  if (isTRUE(input$cs_use_fisher)) {
+    print(fisher.test(user_data))
+  } else if (input$cs_yates_correction_box) {
+    print(chisq.test(user_data, correct = TRUE))
+  } else {
+    print(chisq.test(user_data, correct = FALSE))
+  }
 })
 
 #output plots (mosiac)
@@ -167,3 +169,19 @@ output$cs_chi_stat <- renderPlot({
   p
 })
 
+output$cs_effect_size <- renderPrint({
+  cramers_v(cs_data())
+})
+
+output$cs_expected_cells <- renderPrint({
+  cs <- chisq.test(cs_data(), correct = FALSE)
+  expected <- cs$expected
+  cat("Expected cell frequencies:\n")
+  print(round(expected, 2))
+  n_low <- sum(expected < 5)
+  if (n_low > 0) {
+    cat(sprintf("\nWarning: %d cell(s) have expected frequency < 5. Consider Fisher's exact test.\n", n_low))
+  } else {
+    cat("\nAll expected frequencies >= 5. Chi-squared assumption met.\n")
+  }
+})

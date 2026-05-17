@@ -397,6 +397,11 @@ plotScatterInput <- function(){
             ,axis.text.y = element_text(size = input$scatter_y_axis_text_size)
       )
   }
+
+  if (isTRUE(input$scatter_log_x)) g_scatter <- g_scatter + scale_x_log10()
+  if (isTRUE(input$scatter_log_y)) g_scatter <- g_scatter + scale_y_log10()
+
+  g_scatter
 }
 
 #prints scatter plot out

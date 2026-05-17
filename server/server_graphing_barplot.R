@@ -230,7 +230,34 @@ plotBarplotInput <- function(){
       }
   }
 
-  #}
+  #------------
+  #Error bars (SD, SEM, 95% CI) — only for Single Group and Multi Group
+  #------------
+  if (isTRUE(input$barplot_error_bars) && input$barplot_single_or_group != "Count") {
+    err_fun <- switch(input$barplot_error_type,
+                      "SD"     = mean_sdl,
+                      "SEM"    = mean_se,
+                      "95% CI" = mean_cl_normal)
+    if (input$barplot_single_or_group == "Single Group") {
+      g_barplot <- g_barplot +
+        stat_summary(fun.data = err_fun, geom = "errorbar",
+                     width = input$barplot_errorbar_width)
+    } else if (input$barplot_single_or_group == "Multi Group" &&
+               input$barplot_stacked_or_dodge == "Side-by-Side") {
+      g_barplot <- g_barplot +
+        stat_summary(fun.data = err_fun, geom = "errorbar",
+                     width = input$barplot_errorbar_width,
+                     position = position_dodge(input$barplot_bar_width))
+    }
+  }
+
+  #significance brackets using ggpubr (Single Group and Multi Group only)
+  if (isTRUE(input$barplot_show_significance) && input$barplot_single_or_group != "Count") {
+    g_barplot <- g_barplot +
+      stat_compare_means(method = input$barplot_sig_test,
+                         label  = input$barplot_sig_label)
+  }
+
   #------------
   #These provide overall options to the barplot regardless of type chosen
   #------------
@@ -266,6 +293,15 @@ plotBarplotInput <- function(){
             ,axis.text.y = element_text(size = input$barplot_y_axis_text_size)
       )
   # }
+
+  if (isTRUE(input$barplot_axis_confirm)) {
+    g_barplot <- g_barplot + coord_cartesian(ylim = c(input$barplot_yaxis_min, input$barplot_yaxis_max))
+  }
+
+  if (isTRUE(input$barplot_log_x)) g_barplot <- g_barplot + scale_x_log10()
+  if (isTRUE(input$barplot_log_y)) g_barplot <- g_barplot + scale_y_log10()
+
+  g_barplot
 }
 
 #create barplot plot using ggplot (prints to app)

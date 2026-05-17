@@ -172,7 +172,11 @@ plotLineplotInput <- function(){
             ,axis.text.y = element_text(size = input$line_y_axis_text_size)
       )
   }
-  
+
+  if (isTRUE(input$line_log_x)) g_line <- g_line + scale_x_log10()
+  if (isTRUE(input$line_log_y)) g_line <- g_line + scale_y_log10()
+
+  g_line
 }
 
 #create LinePlot using ggplot

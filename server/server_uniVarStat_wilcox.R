@@ -94,3 +94,17 @@ output$wilcox_boxplot <- renderPlot({
   }
 })
 
+output$wilcox_effect_size <- renderPrint({
+  if (input$wilcox_data_import_options == 'num_col') {
+    x <- df_to_use()[[input$wilcox_input1]]
+    y <- df_to_use()[[input$wilcox_input2]]
+  } else {
+    num_var <- df_to_use()[[input$wilcox_group_numerical]]
+    cat_var <- df_to_use()[[input$wilcox_group_categorical]]
+    groups <- unique(cat_var)
+    x <- num_var[cat_var == groups[1]]
+    y <- num_var[cat_var == groups[2]]
+  }
+  rank_biserial(x, y, paired = (input$wilcox_test_options == "paired"))
+})
+

@@ -20,12 +20,12 @@ SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX",
                                     right = TRUE,
                                     tooltip=tooltipOptions(title = "Click for help",
                                                            placement="left"),
-                                    h2('This is a test help bar'),
+                                    h2('Wilcoxon / Mann-Whitney Test'),
                                     div(img(src="./images/wilcox_data_help.JPG",
                                             width= "50%",
                                             height="50%",
                                             align=""), style="text-align: center;"),
-                                    h4("I willl put help information here and try to put a pp slide here to see how it looks")
+                                    p("Use this tab to perform a Wilcoxon rank-sum test (independent samples) or Wilcoxon signed-rank test (paired samples). Data can be entered as two numeric columns or as a numeric column grouped by a categorical column.")
                                   ),
                                   align="right")
                          ),
@@ -74,6 +74,10 @@ SUBTAB_WILCOX <- tabItem(tabName = "TAB_WILCOX",
                                   box(
                                     title="Results", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
                                     verbatimTextOutput("wilcox_results")
+                                  ), #end box
+                                  box(
+                                    title="Effect Size (Rank-Biserial r)", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
+                                    verbatimTextOutput("wilcox_effect_size")
                                   ), #end box
                                   #box to display the different type of plots available
                                   box(

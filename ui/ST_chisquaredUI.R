@@ -62,6 +62,9 @@ SUBTAB_CHISQUARED <- tabItem(tabName = "TAB_CHISQUARED",
                                         
                                         prettyCheckbox(inputId="cs_yates_correction_box",
                                                        label="Apply Yates Correction",
+                                                       value=FALSE),
+                                        prettyCheckbox(inputId="cs_use_fisher",
+                                                       label="Use Fisher's Exact Test (small n)",
                                                        value=FALSE)
                                       ) #end Box
                                ), #end Column
@@ -83,6 +86,14 @@ SUBTAB_CHISQUARED <- tabItem(tabName = "TAB_CHISQUARED",
                                       box(
                                         title="Results", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
                                         verbatimTextOutput("cs_results")
+                                      ),
+                                      box(
+                                        title="Effect Size (Cramér's V)", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
+                                        verbatimTextOutput("cs_effect_size")
+                                      ),
+                                      box(
+                                        title="Assumption Check — Expected Cell Frequencies", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,
+                                        verbatimTextOutput("cs_expected_cells")
                                       ),
                                       box(
                                         title="Plots", status="primary", solidHeader=FALSE, collapsible=TRUE, width=NULL,

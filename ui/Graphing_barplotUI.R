@@ -92,7 +92,8 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
                                                                                 label="Edit",
                                                                                 choices=c("Labels" = "Labels"
                                                                                           ,"Size" = "Size"
-                                                                                          ,"Position" = "Position")),
+                                                                                          ,"Position" = "Position"
+                                                                                          ,"Range" = "Range")),
                                                               conditionalPanel(condition="input.barplot_axis_options == 'Labels'",
                                                                                textInput(inputId="barplot_title", 
                                                                                          label="Title", 
@@ -147,7 +148,15 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
                                                                                              ,max = 1
                                                                                              ,value = 0.5
                                                                                              ,step = 0.1)
+                                                                                ,hr()
+                                                                                ,prettyCheckbox(inputId = "barplot_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                                ,prettyCheckbox(inputId = "barplot_log_y", label = "Log Scale (Y)", value = FALSE)
                                                               ) #end conditional panel: Position
+                                                              ,conditionalPanel(condition = "input.barplot_axis_options == 'Range'"
+                                                                                ,numericInput(inputId = "barplot_yaxis_min", label = "Y Min", value = 0)
+                                                                                ,numericInput(inputId = "barplot_yaxis_max", label = "Y Max", value = 100)
+                                                                                ,switchInput(inputId = "barplot_axis_confirm", label = "Apply Range", labelWidth = "80px")
+                                                              )
                                                )),
                                            div(style="display:inline-block; text_align:right;",
                                                #DOWNLOAD BUTTON
@@ -221,7 +230,44 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
                                                                     value=FALSE),
                                                      selectInput(inputId="barplot_multi_facet_options",
                                                                  label = "Facet Variable",
-                                                                 choices = character())))
+                                                                 choices = character())),
+                                    hr(),
+                                    conditionalPanel(
+                                      condition="input.barplot_single_or_group != 'Count'",
+                                      prettyCheckbox(inputId="barplot_error_bars",
+                                                     label="Add Error Bars",
+                                                     value=FALSE),
+                                      conditionalPanel(
+                                        condition="input.barplot_error_bars == true",
+                                        radioGroupButtons(inputId="barplot_error_type",
+                                                          label="Error Bar Type",
+                                                          choices=c("SD", "SEM", "95% CI"),
+                                                          selected="SD",
+                                                          status="primary"),
+                                        sliderInput(inputId="barplot_errorbar_width",
+                                                    label="Cap Width",
+                                                    min=0, max=1, value=0.2, step=0.05)
+                                      )
+                                    ),
+                                    hr(),
+                                    prettyCheckbox(inputId="barplot_show_significance",
+                                                   label="Show Significance",
+                                                   value=FALSE),
+                                    conditionalPanel(
+                                      condition="input.barplot_show_significance == true",
+                                      selectInput(inputId="barplot_sig_test",
+                                                  label="Comparison Test",
+                                                  choices=c("Wilcoxon"="wilcox.test",
+                                                            "t-test"="t.test",
+                                                            "ANOVA"="anova",
+                                                            "Kruskal-Wallis"="kruskal.test")),
+                                      radioGroupButtons(inputId="barplot_sig_label",
+                                                        label="Label Style",
+                                                        choices=c("Asterisks"="p.signif",
+                                                                  "p-value"="p.format"),
+                                                        selected="p.signif",
+                                                        status="primary")
+                                    )
                             ) #end column
                           ), #end fluidRow
 

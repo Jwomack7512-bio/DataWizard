@@ -256,3 +256,21 @@ output$anova_TurkeyPlot2 <- renderPlot({
   out <- TukeyHSD(aov.model, data=df_to_use())
   plot(out)
 }) #end output$anova_TurkeyPlot2
+
+output$anova_effect_size <- renderPrint({
+  aov.model <- anova_Output()
+  eta_squared(aov.model)
+})
+
+output$anova_shapiro <- renderPrint({
+  aov.model <- anova_Output()
+  shapiro.test(aov.model$residuals)
+})
+
+output$anova_levene <- renderPrint({
+  y_var <- input$anova_Select_D
+  x_vars <- input$anova_multiInput_finalVars
+  req(length(x_vars) >= 1)
+  f <- as.formula(paste(y_var, "~", paste(x_vars, collapse = "+")))
+  levene_test(df_to_use(), f)
+})

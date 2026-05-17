@@ -169,6 +169,9 @@ SUBTAB_SCATTER <- tabItem(tabName = "TAB_SCATTER",
                                                                                ,max = 1
                                                                                ,value = 0.5
                                                                                ,step = 0.1)
+                                                                  ,hr()
+                                                                  ,prettyCheckbox(inputId = "scatter_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                  ,prettyCheckbox(inputId = "scatter_log_y", label = "Log Scale (Y)", value = FALSE)
                                                 ) #end conditional panel: Position
                                                                   
                                                 ,conditionalPanel(

@@ -19,8 +19,8 @@ SUBTAB_ANOVA <- tabItem(tabName = "TAB_ANOVA",
                                  right = TRUE,
                                  tooltip=tooltipOptions(title = "Click for help",
                                                         placement="left"),
-                                 h2('This is a test help bar'),
-                                 h4("This is where help information goes")
+                                 h2('One-Way ANOVA'),
+                                 p("Use this tab to perform a one-way or multi-factor ANOVA. Select your outcome variable and one or more grouping factors. Outputs include the ANOVA table, Tukey HSD post-hoc comparisons, residual diagnostics, and effect sizes (eta-squared).")
                                ),
                                align="right"),
                       hr(),
@@ -122,7 +122,15 @@ SUBTAB_ANOVA <- tabItem(tabName = "TAB_ANOVA",
                                        plotOutput("anova_TurkeyPlot2"),
                                        verbatimTextOutput("anova_turkey2")),
                               tabPanel("Residual",
-                                       plotOutput("anova_residualPlot"))
+                                       plotOutput("anova_residualPlot")),
+                              tabPanel("Effect Size",
+                                       verbatimTextOutput("anova_effect_size")),
+                              tabPanel("Assumption Tests",
+                                       tags$b("Shapiro-Wilk Normality (Residuals)"),
+                                       verbatimTextOutput("anova_shapiro"),
+                                       hr(),
+                                       tags$b("Levene's Test for Equal Variances"),
+                                       verbatimTextOutput("anova_levene"))
                             )#end tabBox
                         )#end Box
                   

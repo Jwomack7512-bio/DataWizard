@@ -60,7 +60,8 @@ SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
                                                                                   label = "Edit",
                                                                                   choices = c("Labels" = "Labels"
                                                                                             ,"Size" = "Size"
-                                                                                            ,"Position" = "Position")),
+                                                                                            ,"Position" = "Position"
+                                                                                            ,"Range" = "Range")),
                                                                 conditionalPanel(condition = "input.boxplot_axis_options == 'Labels'",
                                                                                  textInput(inputId = "boxplot_title", 
                                                                                            label = "Title", 
@@ -116,7 +117,15 @@ SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
                                                                                                ,max = 1
                                                                                                ,value = 0.5
                                                                                                ,step = 0.1)
+                                                                                  ,hr()
+                                                                                  ,prettyCheckbox(inputId = "boxplot_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                                  ,prettyCheckbox(inputId = "boxplot_log_y", label = "Log Scale (Y)", value = FALSE)
                                                                                   )
+                                                                ,conditionalPanel(condition = "input.boxplot_axis_options == 'Range'"
+                                                                                  ,numericInput(inputId = "boxplot_yaxis_min", label = "Y Min", value = 0)
+                                                                                  ,numericInput(inputId = "boxplot_yaxis_max", label = "Y Max", value = 100)
+                                                                                  ,switchInput(inputId = "boxplot_axis_confirm", label = "Apply Range", labelWidth = "80px")
+                                                                )
                                                  )
                                              ),
                                              div(style = "display:inline-block; text_align:right;",
@@ -211,8 +220,26 @@ SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
                                conditionalPanel(condition="input.boxplot_single_or_group == 'group'",
                                                 prettyCheckbox(inputId="boxplot_multi_varwidth",
                                                                label="Width Proportional to Sample Size",
-                                                               value = FALSE))
-                               
+                                                               value = FALSE)),
+                               hr(),
+                               prettyCheckbox(inputId="boxplot_show_significance",
+                                              label="Show Significance",
+                                              value=FALSE),
+                               conditionalPanel(
+                                 condition="input.boxplot_show_significance == true",
+                                 selectInput(inputId="boxplot_sig_test",
+                                             label="Comparison Test",
+                                             choices=c("Wilcoxon"="wilcox.test",
+                                                       "t-test"="t.test",
+                                                       "ANOVA"="anova",
+                                                       "Kruskal-Wallis"="kruskal.test")),
+                                 radioGroupButtons(inputId="boxplot_sig_label",
+                                                   label="Label Style",
+                                                   choices=c("Asterisks"="p.signif",
+                                                             "p-value"="p.format"),
+                                                   selected="p.signif",
+                                                   status="primary")
+                               )
                              )
                     )
                     ), #end fluidRow

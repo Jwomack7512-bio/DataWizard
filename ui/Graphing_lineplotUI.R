@@ -129,6 +129,9 @@ SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT",
                                                                                           ,max = 1
                                                                                           ,value = 0.5
                                                                                           ,step = 0.1)
+                                                                             ,hr()
+                                                                             ,prettyCheckbox(inputId = "line_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                             ,prettyCheckbox(inputId = "line_log_y", label = "Log Scale (Y)", value = FALSE)
                                                            ) #end conditional panel: Position
                                             ) #end Dropdown Button
                                         ), #end div
@@ -172,7 +175,6 @@ SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT",
 #____________________________________
 #PlotOutput Line Plot
 #____________________________________
-                                    # verbatimTextOutput("test", placeholder = FALSE),
                                     jqui_resizable(plotOutput(outputId = 'LinePlot'))
                             ), #end column width=9
 #____________________________________

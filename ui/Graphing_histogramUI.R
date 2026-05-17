@@ -45,7 +45,8 @@ SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM",
                                                                             label="Edit",
                                                                             choices=c("Labels" = "Labels"
                                                                                       ,"Size" = "Size"
-                                                                                      ,"Position" = "Position")),
+                                                                                      ,"Position" = "Position"
+                                                                                      ,"Range" = "Range")),
                                                           conditionalPanel(condition="input.histogram_axis_options == 'Labels'",
                                                                            textInput(inputId="histogram_title", 
                                                                                      label="Title", 
@@ -101,6 +102,14 @@ SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM",
                                                                                         ,max = 1
                                                                                         ,value = 0.5
                                                                                         ,step = 0.1)
+                                                                           ,hr()
+                                                                           ,prettyCheckbox(inputId = "histogram_log_x", label = "Log Scale (X)", value = FALSE)
+                                                                           ,prettyCheckbox(inputId = "histogram_log_y", label = "Log Scale (Y)", value = FALSE)
+                                                          )
+                                                          ,conditionalPanel(condition = "input.histogram_axis_options == 'Range'"
+                                                                            ,numericInput(inputId = "histogram_yaxis_min", label = "Y Min", value = 0)
+                                                                            ,numericInput(inputId = "histogram_yaxis_max", label = "Y Max", value = 100)
+                                                                            ,switchInput(inputId = "histogram_axis_confirm", label = "Apply Range", labelWidth = "80px")
                                                           )
                                            )
                                        ),

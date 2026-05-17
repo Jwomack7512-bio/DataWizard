@@ -322,8 +322,17 @@ plotHistogramInput <- function(){
         )
       }
     }
-    
+
   }
+
+  if (isTRUE(input$histogram_axis_confirm)) {
+    g_histogram <- g_histogram + coord_cartesian(ylim = c(input$histogram_yaxis_min, input$histogram_yaxis_max))
+  }
+
+  if (isTRUE(input$histogram_log_x)) g_histogram <- g_histogram + scale_x_log10()
+  if (isTRUE(input$histogram_log_y)) g_histogram <- g_histogram + scale_y_log10()
+
+  g_histogram
 }
 
 #create histogram using ggplot
