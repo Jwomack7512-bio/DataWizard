@@ -1,16 +1,110 @@
-/*These three tags make it so the fancy buttons on the homepage are highlighted on hover*/
-#HOME_to_create_database:hover{
-        filter: brightness(50%);
+/* =========================================================
+   DataWizard — Global Stylesheet
+   Bootstrap 3 / shinydashboard compatible
+   ========================================================= */
+
+/* Preserved from original — used by multi-table view tab */
+#multiview_tables {
+  text-align: center;
 }
 
-#HOME_to_load_database:hover{
-        filter: brightness(50%);
+/* ---------------------------------------------------------
+   Section 1 — Welcome Header
+   --------------------------------------------------------- */
+.dw-welcome-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #ffffff;
+  padding: 40px 30px 35px 30px;
+  margin-bottom: 24px;
+  border-radius: 4px;
 }
 
-#Home_to_load_datatable:hover{
-        filter: brightness(50%);
+.dw-app-title {
+  font-size: 42px;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
 }
-                                
-#multiview_tables{
-	text-align:center;
+
+.dw-tagline {
+  font-size: 18px;
+  font-style: italic;
+  margin-bottom: 12px;
+  opacity: 0.85;
+}
+
+.dw-description {
+  font-size: 14px;
+  max-width: 700px;
+  line-height: 1.6;
+  opacity: 0.80;
+  margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------
+   Section 2 — Getting Started heading
+   --------------------------------------------------------- */
+.dw-section-heading {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #444;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 8px;
+}
+
+/* ---------------------------------------------------------
+   Section 2 — Cards
+   --------------------------------------------------------- */
+.dw-card {
+  margin-bottom: 20px;
+  transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.dw-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.dw-card-blue   { border-top: 4px solid #337ab7; }
+.dw-card-green  { border-top: 4px solid #5cb85c; }
+.dw-card-orange { border-top: 4px solid #f0ad4e; }
+
+.dw-card-body {
+  text-align: center;
+  padding: 24px 20px;
+}
+
+.dw-card-icon-wrap {
+  margin-bottom: 14px;
+}
+
+.dw-card-img {
+  display: block;
+  margin: 0 auto;
+}
+
+.dw-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.dw-card-desc {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.55;
+  min-height: 48px;
+  margin-bottom: 18px;
+}
+
+.dw-card-btn-wrap {
+  margin-top: 4px;
+}
+
+.dw-card-btn {
+  min-width: 120px;
 }
