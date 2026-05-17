@@ -89,7 +89,12 @@ rv <- reactiveValues(
   db_sent_df                       = NULL,   # full table sent from Load Database tab
   db_sent_name                     = NULL,   # table name, shown in Data Processing banner
   active_dp_panel                  = NULL,   # which DP toolbar panel is currently visible
-  active_scatter_panel             = NULL    # which scatter toolbar panel is currently visible
+  active_scatter_panel             = NULL,
+  active_histogram_panel           = NULL,
+  active_boxplot_panel             = NULL,
+  active_violin_panel              = NULL,
+  active_line_panel                = NULL,
+  active_bar_panel                 = NULL
 )
 
 

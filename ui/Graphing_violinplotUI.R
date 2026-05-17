@@ -2,334 +2,241 @@
 #-------------------------------------------------------------------------
 #  Justin Womack
 #  August 18, 2020
-#  Last Update: August 18, 2020
+#  Last Update: May 17, 2026
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
 SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
-                         fluidRow(
-                           column(width = 9,
-                            fluidRow(
-                              column(width = 4,
-#____________________________________
-#Dropdown Input Button
-#____________________________________
-                                     dropdownButton(
-                                       label = "Inputs",
-                                       icon = icon("sliders"),
-                                       circle = FALSE, 
-                                       status = "primary",
-                                       #choice buttons that allows user to select 'type' of violinplot to show (single or groups)
-                                       radioGroupButtons(inputId = "violinplot_single_or_group",
-                                                         label = "Select",
-                                                         choices = c("Single Violin Plot" = "single",
-                                                                   "Group Violin Plot" = "group"),
-                                                         status = "primary"),
-                                       #input options for single variable selection
-                                       conditionalPanel(condition = "input.violinplot_single_or_group == 'single'",
-                                                        selectInput(inputId = "violin_single_var",
-                                                                    label = "Select Variable to Plot",
-                                                                    choices = character())),
-                                       #input options for group variable selection                 
-                                       conditionalPanel(condition = "input.violinplot_single_or_group == 'group'",
-                                                         selectInput(inputId = 'violin_var',
-                                                                     label = 'Select Continous Variable',
-                                                                     choices = character()),
-                                                         selectInput(inputId = "violin_factor_var",
-                                                                     label = "Variable to factor by",
-                                                                     choices = character()))
-                                     )#end dropdownButton
-                                    ), #end column width=6
-                              column(width = 8,
-#____________________________________
-#Dropdown Axis Options Button
-#____________________________________
-                                     #These divs are used to place the buttons inline with eachother in the column.
-                                     div(style = "display:inline-block; text_align:right;",
-                                         #OPTIONS BUTTON 
-                                         dropdownButton(label = "Axis Options",
-                                                        icon = icon("gear"),
-                                                        circle = FALSE,
-                                                        status = "primary",
-                                                        right = TRUE,
-                                                        radioGroupButtons(inputId = "violin_axis_options",
-                                                                          label = "Edit",
-                                                                          choices = c("Labels" = "Labels"
-                                                                                    ,"Size" = "Size"
-                                                                                    ,"Position" = "Position"
-                                                                                    ,"Range" = "Range")),
-                                                        conditionalPanel(condition = "input.violin_axis_options == 'Labels'",
-                                                                         textInput(inputId = "violin_title", 
-                                                                                   label = "Title", 
-                                                                                   value = ""),
-                                                                         textInput(inputId = "violin_xlabel", 
-                                                                                   label = "X Label", 
-                                                                                   value = ""),
-                                                                         textInput(inputId = "violin_ylabel", 
-                                                                                   label = "Y Label", 
-                                                                                   value = "")
-                                                        ),
-                                                        conditionalPanel(condition = "input.violin_axis_options == 'Size'"
-                                                                         ,numericInput(inputId = "violin_title_text_size"
-                                                                                       ,label = "title font size"
-                                                                                       ,value = 22
-                                                                                       ,min = 1)
-                                                                         ,hr()
-                                                                         ,numericInput(inputId = "violin_x_axis_title_size"
-                                                                                       ,label = "x-axis label font size"
-                                                                                       ,value = 12
-                                                                                       ,min = 1)
-                                                                         ,numericInput(inputId = "violin_x_axis_text_size"
-                                                                                       ,label = "x-axis plot text label font size"
-                                                                                       ,value = 10
-                                                                                       ,min = 1)
-                                                                         ,hr()
-                                                                         ,numericInput(inputId = "violin_y_axis_title_size"
-                                                                                       ,label = "y-axis label font size"
-                                                                                       ,value = 12
-                                                                                       ,min = 1)
-                                                                         ,numericInput(inputId = "violin_y_axis_text_size"
-                                                                                       ,label = "y-axis plot text label font size"
-                                                                                       ,value = 10
-                                                                                       ,min = 1)
-                                                        )
-                                                        ,conditionalPanel(condition = "input.violin_axis_options == 'Position'"
-                                                                          ,sliderInput(inputId = "violin_title_location"
-                                                                                       ,label = "Title Position"
-                                                                                       ,min = 0
-                                                                                       ,max = 1
-                                                                                       ,value = 0.5
-                                                                                       ,step = 0.1)
-                                                                          ,sliderInput(inputId = "violin_xtitle_location"
-                                                                                       ,label = "x-axis Title Position"
-                                                                                       ,min = 0
-                                                                                       ,max = 1
-                                                                                       ,value = 0.5
-                                                                                       ,step = 0.1)
-                                                                          ,sliderInput(inputId = "violin_ytitle_location"
-                                                                                       ,label = "y-axis Title Position"
-                                                                                       ,min = 0
-                                                                                       ,max = 1
-                                                                                       ,value = 0.5
-                                                                                       ,step = 0.1)
-                                                                          ,hr()
-                                                                          ,prettyCheckbox(inputId = "violin_log_x", label = "Log Scale (X)", value = FALSE)
-                                                                          ,prettyCheckbox(inputId = "violin_log_y", label = "Log Scale (Y)", value = FALSE)
-                                                        )
-                                                        ,conditionalPanel(condition = "input.violin_axis_options == 'Range'"
-                                                                          ,numericInput(inputId = "violin_yaxis_min", label = "Y Min", value = 0)
-                                                                          ,numericInput(inputId = "violin_yaxis_max", label = "Y Max", value = 100)
-                                                                          ,switchInput(inputId = "violin_axis_confirm", label = "Apply Range", labelWidth = "80px")
-                                                        )
-                                         ) #end Dropdown Button
-                                         ), #end div
-                                     div(style = "display:inline-block; text_align:right;",
-                                         #DOWNLOAD BUTTON
-#____________________________________
-#Dropdown Download Button
-#____________________________________
-                                         dropdownButton(label = "Download",
-                                                        icon = icon("download"),
-                                                        circle = FALSE,
-                                                        status = "primary",
-                                                        right = TRUE,
-                                                        textInput(
-                                                          inputId = "violin_download_title",
-                                                          label = NULL,
-                                                          value = "",
-                                                          placeholder = "Type Download TItle",
-                                                          width = NULL
-                                                        ),
-                                                        radioGroupButtons(
-                                                          inputId = "violin_download_radiobuttons",
-                                                          label = NULL,
-                                                          choices = c(".jpg", 
-                                                                      ".png", ".pdf"),
-                                                          individual = TRUE,
-                                                          checkIcon = list(
-                                                            yes = tags$i(class = "fa fa-circle", 
-                                                                         style = "color: steelblue"),
-                                                            no = tags$i(class = "fa fa-circle-o", 
-                                                                        style = "color: steelblue"))
-                                                        ),
-                                                        downloadBttn(outputId = "downloadViolin",
-                                                                     label = "Download",
-                                                                     style = "unite",
-                                                                     color = "primary",
-                                                                     size = "sm",
-                                                                     block = FALSE,
-                                                                     no_outline = FALSE)
-                                         ) #end dropdownButton
-                                         ), #end Div
-                                     align = 'right'
-                              )#end Column width=8
-                            ),#end FluidRow
-                           
-#____________________________________
-#PlotOutput Violin Plot
-#____________________________________
-                              jqui_resizable(plotOutput(outputId = 'ViolinPlot'))
-                           ), #end column width=9
-#____________________________________
-#Plot Addon Sidebar
-#____________________________________
-                              column(width = 3,
-                                     box(
-                                       title = "Plot Addons", 
-                                       status = "primary", 
-                                       solidHeader = TRUE, 
-                                       collapsible = TRUE, 
-                                       width = NULL,
-                                       sliderInput(inputId = "violin_width",
-                                                   label = "Width of Violin Plot",
-                                                   min = 0,
-                                                   max = 1,
-                                                   step = 0.1,
-                                                   value = 0.5),
-                                       prettyCheckbox(inputId = "violin_plot_flip",
-                                                      label = "Flip Axis",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_trim",
-                                                      label = "Trim Boxes",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_mean_points",
-                                                      label = "Add Mean Points",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_median_points",
-                                                      label = "Add Median Points",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_boxplot",
-                                                      label = "Add Boxplot Inside",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_mean_bar",
-                                                      label = "Add Mean with SD",
-                                                      value = FALSE),
-                                       prettyCheckbox(inputId = "violin_plot_dotplot",
-                                                      label = "Add DotPlot Inside",
-                                                      value = FALSE),
-                                       conditionalPanel(condition = "input.violin_plot_dotplot",
-                                                        fluidRow(column(width = 11, offset = 1,
-                                                                        sliderInput(inputId = "violin_plot_dotplot_size",
-                                                                                    label = "Dot Size", 
-                                                                                    value = 1, 
-                                                                                    min = .1,
-                                                                                    max = 2,
-                                                                                    step = 0.1)))),
-                                       prettyCheckbox(inputId = "violin_plot_jitterplot",
-                                                      label = "Add Jitter DotPlot Inside",
-                                                      value = FALSE),
-                                       hr(),
-                                       prettyCheckbox(inputId="violin_show_significance",
-                                                      label="Show Significance",
-                                                      value=FALSE),
-                                       conditionalPanel(
-                                         condition="input.violin_show_significance == true",
-                                         selectInput(inputId="violin_sig_test",
-                                                     label="Comparison Test",
-                                                     choices=c("Wilcoxon"="wilcox.test",
-                                                               "t-test"="t.test",
-                                                               "ANOVA"="anova",
-                                                               "Kruskal-Wallis"="kruskal.test")),
-                                         radioGroupButtons(inputId="violin_sig_label",
-                                                           label="Label Style",
-                                                           choices=c("Asterisks"="p.signif",
-                                                                     "p-value"="p.format"),
-                                                           selected="p.signif",
-                                                           status="primary")
-                                       ))
-                            ) #endColumn
-                          ), #end FluidRow
-                            br(),
-#____________________________________
-#Options containing Tabs
-#____________________________________
-                            box(
-                              #this is a box that holds the import data options.
-                              title = NULL, 
-                              status = "primary", 
-                              solidHeader = FALSE, 
-                              collapsible = TRUE, 
-                              width = NULL,
-                              tabBox(
-                                title = "Options",
-                                width = 12,
-#____________________________________
-#Color Options
-#____________________________________
-                                tabPanel("Group Color Options",
-                                         fluidRow(
-                                           column(width = 6,
-                                                  sliderInput(inputId = "violin_strata_alpha",
-                                                              label = "Select Level of Transperency",
-                                                              min = 0,
-                                                              max = 1,
-                                                              step = 0.1,
-                                                              value = 1) )
-                                         ), #end FluidRow
-                                         fluidRow(
-                                           #checkbox that turns on strata
-                                           column(width = 6,
-                                                  conditionalPanel(condition = "input.violinplot_single_or_group =='single'",
-                                                                   fluidRow(
-                                                                     column(width = 5,
-                                                                            colourInput(inputId = "violin_single_color_fill",
-                                                                                        label = "Fill Color",
-                                                                                        value = "white")),
-                                                                     column(width = 5,
-                                                                            colourInput(inputId = "violin_single_color_outline",
-                                                                                        label = "Outline Color",
-                                                                                        value = "black")))),
-                                                  #conditional panel for colors for multiple violin plots
-                                                  conditionalPanel(condition = "input.violinplot_single_or_group == 'group'",
-                                                    #this outputs a panel of data that displays a color panel for each categorical variable in the strata'd variable
-                                                    fluidRow(
-                                                      column(width = 5,
-                                                             uiOutput('violin_strata_color_options_popdown')),
-                                                      column(width = 5,
-                                                             uiOutput("violin_strata_fill_options_popdown"))))
-                                           ) #end column
-                                         ) #end fluidRow
-                                        ), #end tabPanel
-#____________________________________
-#Background Options
-#____________________________________
-                                tabPanel("Background Options",
-                                         selectInput(
-                                           inputId = "violin_theme_choice",
-                                           label = "Background Theme", 
-                                           choices = c("gray", "bw", "linedraw", "light", "minimal", "classic", "void", "dark")
-                                         ),
-                                         fluidRow(
-                                           div(style = "display:inline-block; text_align:right;", 
-                                               prettyCheckbox(inputId = "violin_panel_colorPicker_checkbox", 
-                                                              label = NULL, 
-                                                              value = FALSE)),
-                                           div(style = "display:inline-block; text_align:right;", 
-                                               colourInput(inputId = "violin_panel_colorPicker", 
-                                                           label = "Select Color", 
-                                                           value = "blue")))
-                                         
-                                ),#end tabPanel
-#____________________________________
-#Legend Options
-#____________________________________
-                                tabPanel("Legend Options",
-                                         fluidRow(
-                                           column(width = 5,
-                                                  selectInput(inputId = "violinplot_legend_position",
-                                                              label = "Location of Legend",
-                                                              choices = c("Left" = "left", 
-                                                                          "Right" = "right", 
-                                                                          "Top" = "top", 
-                                                                          "Bottom" = "bottom", 
-                                                                          "No Legend" = "none"),
-                                                              selected = "right"),
-                                                  textInput(inputId = "violinplot_legend_title",
-                                                            label = "Legend Title",
-                                                            value = "")))
-                                ) #end tabPanel
-                                
-                              )#End tabBox
-                            ) #End box
-                            
+
+  # Hidden backward-compat inputs
+  shinyjs::hidden(
+    div(id = "vp_hidden_compat",
+      selectInput("violin_theme_choice", NULL,
+                  choices = c("gray","bw","linedraw","light","minimal","classic","void","dark"),
+                  selected = "bw")
+    )
+  ),
+
+  # ── Toolbar ──────────────────────────────────────────────────────────────
+  div(class = "dp-toolbar",
+    div(class = "dp-toolbar-left",
+      actionButton("vp_tb_variables", "Variables", class = "dp-tb-btn"),
+      actionButton("vp_tb_axis",      "Axis",      class = "dp-tb-btn"),
+      actionButton("vp_tb_style",     "Style",     class = "dp-tb-btn"),
+      actionButton("vp_tb_addons",    "Addons",    class = "dp-tb-btn")
+    ),
+    div(class = "dp-toolbar-sep"),
+    div(class = "dp-toolbar-right",
+      dropdownButton(
+        size = "xs", circle = FALSE, status = "default",
+        icon = icon("download"), label = "Export", right = TRUE,
+        textInput("violin_download_title", NULL, placeholder = "Filename"),
+        radioGroupButtons(
+          inputId = "violin_download_radiobuttons", label = NULL,
+          choices = c(".png", ".pdf", ".jpg"), individual = TRUE,
+          checkIcon = list(
+            yes = tags$i(class = "fa fa-circle",   style = "color: steelblue"),
+            no  = tags$i(class = "fa fa-circle-o", style = "color: steelblue")
+          )
+        ),
+        downloadBttn("downloadViolin", label = "Download",
+                     style = "unite", color = "primary", size = "sm")
+      )
+    )
+  ),
+
+  # ── Panel: Variables ─────────────────────────────────────────────────────
+  shinyjs::hidden(
+    div(id = "vp_panel_variables", class = "dp-panel",
+      div(class = "dp-panel-title", "Variables"),
+      fluidRow(
+        column(width = 4,
+          radioGroupButtons(
+            inputId = "violinplot_single_or_group", label = "Mode",
+            choices = c("Single" = "single", "Grouped" = "group"),
+            status = "primary"
+          )
+        ),
+        column(width = 4,
+          conditionalPanel(
+            condition = "input.violinplot_single_or_group == 'single'",
+            selectInput("violin_single_var", "Variable", choices = character())
+          ),
+          conditionalPanel(
+            condition = "input.violinplot_single_or_group == 'group'",
+            selectInput("violin_var",        "Y Variable",     choices = character()),
+            selectInput("violin_factor_var", "Group Variable", choices = character())
+          )
+        )
+      )
+    )
+  ),
+
+  # ── Panel: Axis ──────────────────────────────────────────────────────────
+  shinyjs::hidden(
+    div(id = "vp_panel_axis", class = "dp-panel",
+      div(class = "dp-panel-title", "Axis"),
+      fluidRow(
+        column(width = 4, textInput("violin_title",  "Title",   value = "")),
+        column(width = 4, textInput("violin_xlabel", "X Label", value = "")),
+        column(width = 4, textInput("violin_ylabel", "Y Label", value = ""))
+      ),
+      tags$details(
+        tags$summary(class = "dp-advanced-toggle", "Advanced — range, log scale, text sizes"),
+        div(class = "dp-advanced-body",
+          fluidRow(
+            column(width = 3, numericInput("violin_yaxis_min", "Y min", value = 0)),
+            column(width = 3, numericInput("violin_yaxis_max", "Y max", value = 100)),
+            column(width = 3,
+              switchInput("violin_axis_confirm", "Apply Range", labelWidth = "90px")
+            ),
+            column(width = 1,
+              prettyCheckbox("violin_log_x", "Log X", value = FALSE)
+            ),
+            column(width = 1,
+              prettyCheckbox("violin_log_y", "Log Y", value = FALSE)
+            )
+          ),
+          hr(),
+          fluidRow(
+            column(width = 2, numericInput("violin_title_text_size",   "Title sz",   value = 22, min = 1)),
+            column(width = 2, numericInput("violin_x_axis_title_size", "X-title sz", value = 12, min = 1)),
+            column(width = 2, numericInput("violin_y_axis_title_size", "Y-title sz", value = 12, min = 1)),
+            column(width = 2, numericInput("violin_x_axis_text_size",  "X-text sz",  value = 10, min = 1)),
+            column(width = 2, numericInput("violin_y_axis_text_size",  "Y-text sz",  value = 10, min = 1))
+          ),
+          fluidRow(
+            column(width = 4,
+              sliderInput("violin_title_location",  "Title position",   0, 1, 0.5, 0.1)
+            ),
+            column(width = 4,
+              sliderInput("violin_xtitle_location", "X-title position", 0, 1, 0.5, 0.1)
+            ),
+            column(width = 4,
+              sliderInput("violin_ytitle_location", "Y-title position", 0, 1, 0.5, 0.1)
+            )
+          )
+        )
+      )
+    )
+  ),
+
+  # ── Panel: Style ─────────────────────────────────────────────────────────
+  shinyjs::hidden(
+    div(id = "vp_panel_style", class = "dp-panel",
+      div(class = "dp-panel-title", "Style"),
+      fluidRow(
+        column(width = 4,
+          pickerInput(
+            inputId  = "violin_pub_style",
+            label    = "Publication Style",
+            choices  = c(
+              "Default (ggplot2)"    = "default",
+              "Minimal"              = "minimal",
+              "Classic"              = "classic",
+              "Publication (ggpubr)" = "pubr",
+              "Nature / NPG"         = "nature",
+              "NEJM"                 = "nejm",
+              "JAMA"                 = "jama",
+              "Lancet"               = "lancet",
+              "JCO"                  = "jco",
+              "APA / Greyscale"      = "apa"
+            ),
+            selected = "default"
+          )
+        ),
+        column(width = 2,
+          sliderInput("violin_width", "Violin width", min = 0, max = 1, step = 0.1, value = 0.5)
+        ),
+        column(width = 2,
+          sliderInput("violin_strata_alpha", "Transparency", min = 0, max = 1, step = 0.1, value = 1)
+        )
+      ),
+      fluidRow(
+        column(width = 4,
+          conditionalPanel(
+            condition = "input.violinplot_single_or_group == 'single'",
+            fluidRow(
+              column(6, colourInput("violin_single_color_fill",    "Fill color",    value = "white")),
+              column(6, colourInput("violin_single_color_outline", "Outline color", value = "black"))
+            )
+          ),
+          conditionalPanel(
+            condition = "input.violinplot_single_or_group == 'group'",
+            div(class = "gp-strata-scroll",
+              fluidRow(
+                column(6, uiOutput("violin_strata_color_options_popdown")),
+                column(6, uiOutput("violin_strata_fill_options_popdown"))
+              )
+            )
+          )
+        ),
+        column(width = 4,
+          div(
+            div(style = "display:inline-block;",
+              prettyCheckbox("violin_panel_colorPicker_checkbox", "Custom background", value = FALSE)
+            ),
+            div(style = "display:inline-block; margin-left:8px;",
+              colourInput("violin_panel_colorPicker", NULL, value = "white")
+            )
+          )
+        ),
+        column(width = 2,
+          selectInput(
+            inputId  = "violin_legend_position",
+            label    = "Legend position",
+            choices  = c("Right"="right","Left"="left","Top"="top","Bottom"="bottom","None"="none"),
+            selected = "right"
+          )
+        ),
+        column(width = 2,
+          textInput("violinplot_legend_title", "Legend title", value = "")
+        )
+      )
+    )
+  ),
+
+  # ── Panel: Addons ────────────────────────────────────────────────────────
+  shinyjs::hidden(
+    div(id = "vp_panel_addons", class = "dp-panel",
+      div(class = "dp-panel-title", "Addons"),
+      fluidRow(
+        column(width = 3,
+          prettyCheckbox("violin_plot_flip",           "Flip axis",           value = FALSE),
+          prettyCheckbox("violin_plot_trim",           "Trim violins",        value = FALSE),
+          prettyCheckbox("violin_plot_mean_points",    "Mean points",         value = FALSE),
+          prettyCheckbox("violin_plot_median_points",  "Median points",       value = FALSE),
+          prettyCheckbox("violin_plot_boxplot",        "Boxplot inside",      value = FALSE),
+          prettyCheckbox("violin_plot_mean_bar",       "Mean ± SD bar",       value = FALSE),
+          prettyCheckbox("violin_plot_dotplot",        "Dot plot inside",     value = FALSE),
+          conditionalPanel(
+            condition = "input.violin_plot_dotplot",
+            sliderInput("violin_plot_dotplot_size", "Dot size",
+                        min = 0.1, max = 2, value = 1, step = 0.1)
+          ),
+          prettyCheckbox("violin_plot_jitterplot",     "Jitter plot inside",  value = FALSE)
+        ),
+        column(width = 4,
+          hr(),
+          prettyCheckbox("violin_show_significance", "Show significance", value = FALSE),
+          conditionalPanel(
+            condition = "input.violin_show_significance",
+            selectInput("violin_sig_test", "Comparison test",
+                        choices = c("Wilcoxon"="wilcox.test","t-test"="t.test",
+                                    "ANOVA"="anova","Kruskal-Wallis"="kruskal.test")),
+            radioGroupButtons("violin_sig_label", "Label style",
+                              choices  = c("Asterisks"="p.signif","p-value"="p.format"),
+                              selected = "p.signif", status = "primary")
+          )
+        )
+      )
+    )
+  ),
+
+  # ── Plot output ──────────────────────────────────────────────────────────
+  br(),
+  shinycssloaders::withSpinner(
+    jqui_resizable(plotOutput(outputId = "ViolinPlot"))
+  )
+
 ) # end tabItem
