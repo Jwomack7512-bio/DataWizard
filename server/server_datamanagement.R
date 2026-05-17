@@ -16,9 +16,17 @@ all_dp_panels <- c("dp_panel_data_source","dp_panel_filter","dp_panel_create_var
                    "dp_panel_edit","dp_panel_sort","dp_panel_download")
 
 open_dp_panel <- function(panel_id, tabset_value) {
-  for (p in all_dp_panels) shinyjs::hide(p)
-  shinyjs::show(panel_id)
-  updateSelectInput(session, "tabset1", selected = tabset_value)
+  if (identical(rv$active_dp_panel, panel_id)) {
+    # Same button clicked while panel is open — close it
+    shinyjs::hide(panel_id)
+    rv$active_dp_panel <- NULL
+  } else {
+    # Switch to new panel
+    for (p in all_dp_panels) shinyjs::hide(p)
+    shinyjs::show(panel_id)
+    rv$active_dp_panel <- panel_id
+    updateSelectInput(session, "tabset1", selected = tabset_value)
+  }
 }
 
 observeEvent(input$tb_data_source, open_dp_panel("dp_panel_data_source", "Data Source"),
@@ -785,49 +793,142 @@ output$dataview_output_DT_table <- renderDataTable(df_to_use()
                                                     ))
 
 # #mainly used to show is column is "num" or "str"
-output$dataview_output_dataTable_structure <- renderPrint({str(df_to_use())})
+output$dataview_output_dataTable_structure <- renderDataTable({
+  df  <- df_to_use()
+  req(!is.null(df) && ncol(df) > 0)
+  n   <- nrow(df)
 
-#grabs labels from original data
-vlabels <- reactive({df_to_use() %>% extract_variable_label()})
+  tbl <- data.frame(
+    Column  = names(df),
+    Type    = sapply(df, function(x) class(x)[1]),
+    N       = n - sapply(df, function(x) sum(is.na(x))),
+    Missing = sapply(df, function(x) {
+      m <- sum(is.na(x))
+      if (m == 0) "—" else paste0(m, " (", round(100 * m / n, 1), "%)")
+    }),
+    `Sample Values` = sapply(df, function(x) {
+      vals <- head(unique(na.omit(x)), 4)
+      paste(vals, collapse = ", ")
+    }),
+    stringsAsFactors = FALSE,
+    check.names      = FALSE
+  )
 
-glimpse.out = reactive({
-  df_to_use() %>%  ff_relabel(vlabels()) %>% ff_glimpse()
-  # finalfit::ff_glimpse(df_to_use())
+  DT::datatable(
+    tbl,
+    rownames  = FALSE,
+    options   = list(
+      dom       = "tp",
+      paging    = FALSE,
+      scrollX   = TRUE,
+      searching = FALSE,
+      columnDefs = list(list(className = "dt-left", targets = "_all"))
+    ),
+    class = "compact stripe"
+  ) %>%
+    DT::formatStyle("Type",
+      backgroundColor = DT::styleEqual(
+        c("numeric","integer","character","factor","logical","Date","POSIXct"),
+        c("#e8f4fd","#e8f4fd","#fef9e7","#fdebd0","#eafaf1","#f9ebea","#f9ebea")
+      ),
+      fontWeight = "600"
+    )
 })
 
+output$dataview_output_data_summary <- renderDataTable({
+  df <- df_to_use()
+  num_cols <- names(df)[sapply(df, is.numeric)]
 
-# output$myTableSummary <- renderPrint(glimpse.out()) #text output of glimpse data
-# Column number to allow reactive justification
-glimpse1_column_n = reactive(dim(glimpse.out()[[1]])[2])
-glimpse2_column_n = reactive(dim(glimpse.out()[[2]])[2])
+  if (length(num_cols) == 0) {
+    return(DT::datatable(
+      data.frame(Message = "No numeric columns in this dataset."),
+      rownames = FALSE, class = "compact stripe",
+      options = list(dom = "t", paging = FALSE, searching = FALSE)
+    ))
+  }
 
-output$dataview_output_data_summary = renderDataTable({
-  DT::datatable(glimpse.out()[[1]],
-                rownames=FALSE, extensions = "FixedColumns",
-                # Hard coded column names. Don't imagine ff_glimpse() changing
-                colnames = c("", "N", "Missing N", "Missing %", "Mean", "SD", "Min", "25% quartile", "Median", "75% quartile", "Max"),
-                options = list(dom = 't',
-                               scrollX = TRUE,
-                               paging=FALSE,
-                               fixedColumns = list(leftColumns = 1, rightColumns = 0),
-                               searching = FALSE,
-                               columnDefs = list(list(className = 'dt-right', targets = 2:glimpse1_column_n()-1))
-                )
+  summary_df <- do.call(rbind, lapply(num_cols, function(col) {
+    x  <- df[[col]]
+    n  <- length(x)
+    m  <- sum(is.na(x))
+    xc <- x[!is.na(x)]
+    data.frame(
+      Column  = col,
+      N       = n,
+      Missing = m,
+      Miss_pct = paste0(round(m / n * 100, 1), "%"),
+      Mean    = if (length(xc)) round(mean(xc), 4) else NA_real_,
+      SD      = if (length(xc) > 1) round(sd(xc), 4) else NA_real_,
+      Min     = if (length(xc)) round(min(xc), 4) else NA_real_,
+      Q1      = if (length(xc)) round(quantile(xc, 0.25, names = FALSE), 4) else NA_real_,
+      Median  = if (length(xc)) round(median(xc), 4) else NA_real_,
+      Q3      = if (length(xc)) round(quantile(xc, 0.75, names = FALSE), 4) else NA_real_,
+      Max     = if (length(xc)) round(max(xc), 4) else NA_real_,
+      stringsAsFactors = FALSE
+    )
+  }))
+
+  DT::datatable(
+    summary_df,
+    rownames = FALSE,
+    class    = "compact stripe",
+    colnames = c("Column", "N", "Missing", "Missing %", "Mean", "SD", "Min", "Q1", "Median", "Q3", "Max"),
+    options  = list(
+      dom       = "t",
+      paging    = FALSE,
+      scrollX   = TRUE,
+      searching = FALSE,
+      columnDefs = list(list(className = "dt-right", targets = 1:10))
+    )
   )
 })
 
-output$dataview_output_dataTable_text = renderDataTable({
+output$dataview_output_dataTable_text <- renderDataTable({
+  df <- df_to_use()
+  cat_cols <- names(df)[sapply(df, function(x) is.character(x) || is.factor(x) || is.logical(x))]
 
-  DT::datatable(glimpse.out()[[2]],
-                rownames=FALSE, extensions = "FixedColumns",
-                colnames = c("", "N", "Missing N", "Missing %", "Levels N", "Levels", "Levels Count", "Levels %"),
-                options = list(dom = 't',
-                               scrollX = TRUE,
-                               paging=FALSE,
-                               fixedColumns = list(leftColumns = 1, rightColumns = 0),
-                               searching = FALSE,
-                               columnDefs = list(list(className = 'dt-right', targets = 2:glimpse2_column_n()-1))
-                )
+  if (length(cat_cols) == 0) {
+    return(DT::datatable(
+      data.frame(Message = "No categorical columns in this dataset."),
+      rownames = FALSE, class = "compact stripe",
+      options = list(dom = "t", paging = FALSE, searching = FALSE)
+    ))
+  }
+
+  summary_df <- do.call(rbind, lapply(cat_cols, function(col) {
+    x  <- df[[col]]
+    n  <- length(x)
+    m  <- sum(is.na(x))
+    xc <- x[!is.na(x)]
+    uniq <- length(unique(xc))
+    top3 <- if (length(xc) > 0) {
+      tbl   <- sort(table(as.character(xc)), decreasing = TRUE)
+      top_n <- min(3, length(tbl))
+      paste(paste0(names(tbl)[seq_len(top_n)], " (", tbl[seq_len(top_n)], ")"), collapse = ", ")
+    } else ""
+    data.frame(
+      Column     = col,
+      N          = n,
+      Missing    = m,
+      Miss_pct   = paste0(round(m / n * 100, 1), "%"),
+      Unique     = uniq,
+      Top_Levels = top3,
+      stringsAsFactors = FALSE
+    )
+  }))
+
+  DT::datatable(
+    summary_df,
+    rownames = FALSE,
+    class    = "compact stripe",
+    colnames = c("Column", "N", "Missing", "Missing %", "Unique Values", "Top Levels (count)"),
+    options  = list(
+      dom       = "t",
+      paging    = FALSE,
+      scrollX   = TRUE,
+      searching = FALSE,
+      columnDefs = list(list(className = "dt-right", targets = 1:4))
+    )
   )
 })
 #mainly used to show is column is "num" or "str"
