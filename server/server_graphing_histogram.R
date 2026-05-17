@@ -101,7 +101,7 @@ theme_output_histogram <- function(){
     theme_classic()}
   else if(input$histogram_theme_choice=='void'){
     theme_void()}
-  else if(input$histogram_theme_choice=='void'){
+  else if(input$histogram_theme_choice=='dark'){
     theme_dark()}
 }
 
@@ -262,7 +262,7 @@ plotHistogramInput <- function(){
                            position=input$histogram_strata_overlap_position,
                            aes(y=..density..)) +
             scale_fill_manual(name=input$histogram_strata_choices, values=cols_fill_hist) +
-            scale_color_manual(values=cols_line_hist, guide = FALSE) +
+            scale_color_manual(values=cols_line_hist, guide = "none") +
             labs(col = input$histogram_strata_choices,
                  x=input$histogram_xlabel, 
                  y=input$histogram_ylabel,
@@ -349,9 +349,7 @@ output$downloadHistogram <- downloadHandler(
     paste(input$histogram_download_title, input$histogram_download_radiobuttons, sep="")
   },
   content = function(file){
-    if(input$histogram_strata_on){
-      ggsave(file, plotHistogramStrata())
-    }else{ggsave(file, plotHistogramInput())}
+    ggsave(file, plotHistogramInput())
   }
 )
 

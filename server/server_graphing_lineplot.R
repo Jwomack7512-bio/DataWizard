@@ -93,8 +93,6 @@ gatherLinePlotData <- function(){
   selectedData <- gather(select(df_to_use(), input$lineplot_xvar, input$lineplot_yvar), Variable, Value, -one_of(input$lineplot_xvar))
 }
 
-observe({print(typeof(gatherLinePlotData()))})
-
 theme_output_line <- function(){
   if (input$theme_output_line=='gray'){
     theme_gray()}
@@ -104,19 +102,17 @@ theme_output_line <- function(){
     theme_linedraw()}
   else if(input$theme_output_line=='light'){
     theme_light()}
-  else if(input$v=='minimal'){
+  else if(input$theme_output_line=='minimal'){
     theme_minimal()}
   else if(input$theme_output_line=='classic'){
     theme_classic()}
   else if(input$theme_output_line=='void'){
     theme_void()}
-  else if(input$theme_output_line=='void'){
+  else if(input$theme_output_line=='dark'){
     theme_dark()}
 }
 
 plotLineplotInput <- function(){
-  #calls data function and stores it to selectedData
-  print(input$lineplot_yvar)
   if (is.null(input$lineplot_yvar)) {
     g_line <- ggplot(data.frame())
   } else {

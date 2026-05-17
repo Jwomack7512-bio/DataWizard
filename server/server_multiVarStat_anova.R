@@ -202,89 +202,57 @@ output$anova_dataview <- renderPrint({
 output$anova_table <- renderPrint({
   aov.model = anova_Output()
   print(aov.model)
-  br()
-  br()
   print(summary(aov.model))
   cat("Coefficients"); cat("\n")
   print(aov.model$coefficients)
-  
-  #BoxPlot Tab Server
-  output$anova_boxPlot <- renderPlot({
-    y = input$anova_Select_D # set first var y ~ stuff....
-    X = input$anova_multiInput_finalVars # "stuff" where it can be "x1 + x2 + as.factor(x3) + x4*x5 + ..."
-    #for loop to put X in a Pasteable formula form
-    phrase = "" #initalize
-    for(i in seq(length(X))){
-      if(i==length(X)){
-        phrase = paste(phrase, X[i], sep="")
-      }else(phrase = paste(phrase, X[i], "+", sep=""))
-    }
-    f = paste(y, "~", phrase, sep="") #paste together final formula for anova
-    
-    boxplot(as.formula(f),data=df_to_use(),
-            ylab=y, xlab=paste(X, collapse= " "))
-  }) #end output$anova_boxPlot
-  
-  #   #Residual Tab Server
-  output$anova_residualPlot <- renderPlot({
-    dataset = df_to_use()
-    aov.model<-anova_Output()
-    pv<-(ad.test(aov.model$residuals)$p.value)
-    layout(matrix(c(1,2,3,4),2,2, byrow = TRUE))
-    
-    hist(aov.model$residuals, col="cyan", main=paste("Anderson Darling P-value= ", round(pv,4)))
-    plot(aov.model$fitted, aov.model$residuals);  abline(h=0, col="red")
-    plot(aov.model, which=2)
-    plot(aov.model$residuals)
-  }) #end output$anova_residualPlot
-  
-  #Anova Turkey Tab - Actual Test Results
-  output$anova_turkey <- renderPrint({
-    dataset = df_to_use()
-    aov.model<-anova_Output()
-    out <-HSD.test(aov.model, get_factors(), " ")
-    print(out)
-  }) #end output$anova_turkey
-  
-  #Turkey Plot Tab Server
-  output$anova_TurkeyPlot <- renderPlot({
-    dataset = df_to_use()
-    aov.model<-anova_Output()
-    out<-HSD.test(aov.model, get_factors())
-    par(cex=1, mar=c(3,8,1,1))
-    bar.group(out$groups,horiz=T,col="cyan",
-              xlim=c(0,max(out$means[,1]*1.2)),las=1)
-  }) #end output$anova_turkeyPlot
-  
-  #Anova Turkey Tab - Actual Test Results
-  output$anova_turkey2 <- renderPrint({
-    dataset = df_to_use()
-    aov.model<-anova_Output()
-    out <-TukeyHSD(aov.model, data = dataset)
-    print(out)
-  }) #end output$anova_turkey
-  
-  output$anova_TurkeyPlot2 <- renderPlot({
-    dataset = df_to_use()
-    aov.model<-anova_Output()
-    out <-TukeyHSD(aov.model, data = dataset)
-    plot(out)
-  }) #end output$anova_turkeyPlot
-  
-  # #functions used to display data in anova display
-  # get_resp_var <- reactive({
-  #   return(as.character(formula(input$modstr))[2])
-  # })
-  #
-  
-  #
-  # #show data tab
-  
-  #
-  # # #Obserbe event will update when button is pressed, rendering the data for each tab.
-  # observeEvent(input$anova_button, {
-  #
-  
-  
-  
-}) #end observe event
+}) #end output$anova_table
+
+output$anova_boxPlot <- renderPlot({
+  y = input$anova_Select_D
+  X = input$anova_multiInput_finalVars
+  phrase = ""
+  for(i in seq(length(X))){
+    if(i==length(X)){
+      phrase = paste(phrase, X[i], sep="")
+    }else(phrase = paste(phrase, X[i], "+", sep=""))
+  }
+  f = paste(y, "~", phrase, sep="")
+  boxplot(as.formula(f), data=df_to_use(),
+          ylab=y, xlab=paste(X, collapse=" "))
+}) #end output$anova_boxPlot
+
+output$anova_residualPlot <- renderPlot({
+  aov.model <- anova_Output()
+  pv <- (ad.test(aov.model$residuals)$p.value)
+  layout(matrix(c(1,2,3,4), 2, 2, byrow = TRUE))
+  hist(aov.model$residuals, col="cyan", main=paste("Anderson Darling P-value= ", round(pv,4)))
+  plot(aov.model$fitted, aov.model$residuals); abline(h=0, col="red")
+  plot(aov.model, which=2)
+  plot(aov.model$residuals)
+}) #end output$anova_residualPlot
+
+output$anova_turkey <- renderPrint({
+  aov.model <- anova_Output()
+  out <- HSD.test(aov.model, get_factors(), " ")
+  print(out)
+}) #end output$anova_turkey
+
+output$anova_TurkeyPlot <- renderPlot({
+  aov.model <- anova_Output()
+  out <- HSD.test(aov.model, get_factors())
+  par(cex=1, mar=c(3,8,1,1))
+  bar.group(out$groups, horiz=T, col="cyan",
+            xlim=c(0, max(out$means[,1]*1.2)), las=1)
+}) #end output$anova_TurkeyPlot
+
+output$anova_turkey2 <- renderPrint({
+  aov.model <- anova_Output()
+  out <- TukeyHSD(aov.model, data=df_to_use())
+  print(out)
+}) #end output$anova_turkey2
+
+output$anova_TurkeyPlot2 <- renderPlot({
+  aov.model <- anova_Output()
+  out <- TukeyHSD(aov.model, data=df_to_use())
+  plot(out)
+}) #end output$anova_TurkeyPlot2

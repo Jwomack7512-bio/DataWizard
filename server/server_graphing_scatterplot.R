@@ -134,7 +134,7 @@ theme_output_scatter <- function() {
   else if (input$scatter_theme_choice == 'void') {
     theme_void()
   }
-  else if (input$scatter_theme_choice == 'void') {
+  else if (input$scatter_theme_choice == 'dark') {
     theme_dark()
   }
 }

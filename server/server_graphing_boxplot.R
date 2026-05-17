@@ -180,7 +180,7 @@ plotBoxplotInput <- function() {
   
   #adds a mean point to each box plot if checkbox selected
   if (input$boxplot_plot_mean_points) {
-    g_boxplot <- g_boxplot + stat_summary(fun.y = mean, geom = "point", shape = 23, size = 4)
+    g_boxplot <- g_boxplot + stat_summary(fun = mean, geom = "point", shape = 23, size = 4)
   } else {g_boxplot <- g_boxplot}
   
   #adds dot plot to each box plot if checkbox selected

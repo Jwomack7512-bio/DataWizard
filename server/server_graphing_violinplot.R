@@ -88,7 +88,7 @@ theme_output_violin <- function() {
     theme_classic()
   } else if (input$violin_theme_choice == 'void') {
     theme_void()
-  } else if (input$violin_theme_choice == 'void') {
+  } else if (input$violin_theme_choice == 'dark') {
     theme_dark()
   }
 }
@@ -159,7 +159,7 @@ plotViolinInput <- function() {
   if (input$violin_plot_mean_points) {
     g_violin <-
       g_violin + stat_summary(
-        fun.y = mean,
+        fun = mean,
         geom = "point",
         shape = 23,
         size = 2
@@ -171,7 +171,7 @@ plotViolinInput <- function() {
   if (input$violin_plot_median_points) {
     g_violin <-
       g_violin + stat_summary(
-        fun.y = median,
+        fun = median,
         geom = "point",
         shape = 24,
         size = 2

@@ -127,7 +127,7 @@ theme_output_barplot <- function(){
     theme_classic()}
   else if(input$barplot_theme_choice=='void'){
     theme_void()}
-  else if(input$barplot_theme_choice=='void'){
+  else if(input$barplot_theme_choice=='dark'){
     theme_dark()}
 }
 
@@ -210,7 +210,7 @@ plotBarplotInput <- function(){
         g_barplot <- g_barplot + geom_text(aes(label=round(df_to_use()[[input$barplot_var]], 2)), vjust=-0.3, size=3.5)
       }else if(input$barplot_show_labels_inside){
         #shows the value of the bar chart inside the chart in white writing
-        g_barplot <- g_barplot +   geom_text(aes(label=round(df_to_use()[[input$barplot_var]]), 2), vjust=1.6, color="white", size=3.5)
+        g_barplot <- g_barplot +   geom_text(aes(label=round(df_to_use()[[input$barplot_var]], 2)), vjust=1.6, color="white", size=3.5)
       }
     }
     else if(input$barplot_single_or_group == "Count")
@@ -226,10 +226,10 @@ plotBarplotInput <- function(){
         g_barplot <- g_barplot + geom_text(aes(label=round(df_to_use()[[input$barplot_var]], 2)), vjust=-0.3, size=3.5)
       }else if(input$barplot_show_labels_inside){
         #shows the value of the bar chart inside the chart in white writing
-        g_barplot <- g_barplot +   geom_text(aes(label=round(df_to_use()[[input$barplot_var]]), 2), vjust=1.6, color="white", size=3.5)
+        g_barplot <- g_barplot +   geom_text(aes(label=round(df_to_use()[[input$barplot_var]], 2)), vjust=1.6, color="white", size=3.5)
       }
   }
-  
+
   #}
   #------------
   #These provide overall options to the barplot regardless of type chosen

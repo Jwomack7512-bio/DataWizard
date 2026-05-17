@@ -173,36 +173,26 @@ LogReg_Output <- eventReactive(input$LogReg_run_button, {
   
   log_final_data <- df_to_use()
   column_to_check <- log_final_data[[y]]
-  observe({print(column_to_check)})
-  #observe({print(log_final_data)})
   if(0 %in% unique(column_to_check) & 1 %in% unique(column_to_check))
   {
     #pass
-    observe({print("First check has been passed")})
   }
   else
   {#Convert column to 0 and 1's to be used
     #check to make sure column consists of two levels
     column_to_check_removed_na <-  column_to_check[!is.na(column_to_check)]
-    observe({print(column_to_check_removed_na)})
     if(length(unique(column_to_check_removed_na)) != 2)
     {
-      observe({print("Second check has been passed")})
-      
       #popup that tells user this column of data cannot be used for logistic regression
       session$sendCustomMessage(type = 'testmessage',
                                 message = 'Data does not have proper formatting and should not be run')
     }
     else
     {#perform conversion
-      observe({print("3rd check has been passed")})
-      
       new_column <- as.numeric(as.factor(log_final_data[[y]]))-1
       log_final_data[[y]] <- new_column
-      observe({print(log_final_data)})
     }
   }
-  observe({print("4th check has been passed")})
   
   #for loop to put X in a Pasteable formula form
   phrase = "" #initalize
@@ -234,12 +224,12 @@ output$LogReg_code_Out <- renderPrint({
 
 #prints LogReg summary to text output
 output$LogReg_summary <- renderPrint({
-  req(LogReg_Output)
+  req(LogReg_Output())
   summary(LogReg_Output())
 })
 
 output$LogReg_odds_ratio <- renderPrint({
-  req(LogReg_Output)
+  req(LogReg_Output())
   exp(cbind("Odds ratio" = coef(LogReg_Output()), confint.default(LogReg_Output(), level = 0.95)))
   
 })
@@ -276,7 +266,7 @@ output$LogReg_summaryFactorList_OR_Plot <- renderPlot({
   })
 
 output$LogReg_ROC_plot <- renderPlot({
-  req(LogReg_Output)
+  req(LogReg_Output())
   dependent = input$LogReg_Select_D
   log_final_data <- df_to_use()
   column_to_check <- log_final_data[[dependent]]
@@ -294,7 +284,7 @@ output$LogReg_ROC_plot <- renderPlot({
   
   ID <- seq(length(log_final_data[[dependent]]))
   response = log_final_data[[dependent]]
-  prob <- LogReg_Output()$fitted.value  
+  prob <- LogReg_Output()$fitted.values
   AUC_data <- cbind(ID, response, prob)
   #observe({print(AUC_data)})
   auc.roc.plot(AUC_data)

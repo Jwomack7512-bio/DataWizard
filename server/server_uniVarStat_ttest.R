@@ -200,9 +200,6 @@ output$two_samp_ttest_results <- renderUI({
         idx_y = idx_y + 1
       }
     }
-    print(x)
-    print(y)
-    
   }
   #assign x,y by columns selected if num_col selected
   else if(input$ttest_data_input_options == "num_col"){
@@ -334,7 +331,7 @@ output$two_samp_ttest_results <- renderUI({
       br(),
       tags$b("Hypothesis test"),
       br(),
-      paste0("1. \\(H_0 : \\mu_1 - \\mu_2 = \\) ", test$null.value, " and \\(H_1 : \\mu_1 - \\mu_2 \\) ", ifelse(input$two_samp_ttest_alpha_value == "two.sided", "\\( \\neq \\) ", ifelse(input$two_samp_ttest_alpha_value == "greater", "\\( > \\) ", "\\( < \\) ")), test$null.value),
+      paste0("1. \\(H_0 : \\mu_1 - \\mu_2 = \\) ", test$null.value, " and \\(H_1 : \\mu_1 - \\mu_2 \\) ", ifelse(input$two_samp_ttest_alternative_hypothesis == "two.sided", "\\( \\neq \\) ", ifelse(input$two_samp_ttest_alternative_hypothesis == "greater", "\\( > \\) ", "\\( < \\) ")), test$null.value),
       br(),
       paste0(
         "2. Test statistic : \\(t_{obs} = \\dfrac{(\\bar{x}_1 - \\bar{x}_2) - (\\mu_1 - \\mu_2)}{\\sqrt{\\dfrac{s^2_1}{n_1} + \\dfrac{s^2_2}{n_2}}} = \\) ",
@@ -342,10 +339,10 @@ output$two_samp_ttest_results <- renderUI({
       ),
       br(),
       paste0(
-        "3. Critical value :", ifelse(input$two_samp_ttest_alpha_value == "two.sided", " \\( \\pm t_{\\alpha/2, \\nu} = \\pm t(\\)", ifelse(input$two_samp_ttest_alpha_value == "greater", " \\( t_{\\alpha, \\nu} = t(\\)", " \\( -t_{\\alpha, \\nu} = -t(\\)")),
-        ifelse(input$two_samp_ttest_alpha_value == "two.sided", input$two_samp_ttest_alpha_value / 2, input$two_samp_ttest_alpha_value), ", ", round(test$parameter, 3), "\\()\\)", " \\( = \\) ",
-        ifelse(input$two_samp_ttest_alpha_value == "two.sided", "\\( \\pm \\)", ifelse(input$two_samp_ttest_alpha_value == "greater", "", " -")),
-        ifelse(input$two_samp_ttest_alpha_value == "two.sided", round(qt(input$two_samp_ttest_alpha_value / 2, df = test$parameter, lower.tail = FALSE), 3), round(qt(input$two_samp_ttest_alpha_value, df = test$parameter, lower.tail = FALSE), 3))
+        "3. Critical value :", ifelse(input$two_samp_ttest_alternative_hypothesis == "two.sided", " \\( \\pm t_{\\alpha/2, \\nu} = \\pm t(\\)", ifelse(input$two_samp_ttest_alternative_hypothesis == "greater", " \\( t_{\\alpha, \\nu} = t(\\)", " \\( -t_{\\alpha, \\nu} = -t(\\)")),
+        ifelse(input$two_samp_ttest_alternative_hypothesis == "two.sided", input$two_samp_ttest_alpha_value / 2, input$two_samp_ttest_alpha_value), ", ", round(test$parameter, 3), "\\()\\)", " \\( = \\) ",
+        ifelse(input$two_samp_ttest_alternative_hypothesis == "two.sided", "\\( \\pm \\)", ifelse(input$two_samp_ttest_alternative_hypothesis == "greater", "", " -")),
+        ifelse(input$two_samp_ttest_alternative_hypothesis == "two.sided", round(qt(input$two_samp_ttest_alpha_value / 2, df = test$parameter, lower.tail = FALSE), 3), round(qt(input$two_samp_ttest_alpha_value, df = test$parameter, lower.tail = FALSE), 3))
       ),
       br(),
       paste0("4. Conclusion : ", ifelse(test$p.value < input$two_samp_ttest_alpha_value, "Reject \\(H_0\\)", "Do not reject \\(H_0\\)")),
@@ -854,9 +851,6 @@ output$ttest_boxpolot <- renderPlot({
           idx_y = idx_y + 1
         }
       }
-      print(x)
-      print(y)
-      
     }
     #assign x,y by columns selected if num_col selected
     else if(input$ttest_data_input_options == "num_col"){

@@ -107,9 +107,7 @@ plotKMInput <- eventReactive(input$KM_plOt_button, {
     dat <- cbind.data.frame(time, censor, xvar)#place extracted data in separate data frame
     #dat <- na.omit(dat)
     if(input$KM_group_conVcat_option=="Categorical"){ #if user want to group by catergorical var
-      observe({print("Categorical Triggered")})
       fit <- survfit(Surv(as.numeric(time), as.numeric(factor(censor))) ~ xvar, data = dat) #perform fit using group
-      observe({print(fit)})
       ggsurvplot(fit
                  ,data = dat
                  ,font.main = 18
@@ -129,7 +127,6 @@ plotKMInput <- eventReactive(input$KM_plOt_button, {
       if(input$KM_continous_options=="Percentile"){
         perc = as.numeric(as.integer(input$KM_continous_percentile))
         dat$new_grouping <- ifelse(dat[, "xvar"] < quantile(dat[, "xvar"], perc/100,  na.rm=TRUE) , "Low", "High")
-        observe({print(head(dat))})
         new_grouping <- as.factor(dat$new_grouping)
         fit <- survfit(Surv(as.numeric(time), as.numeric(factor(censor))) ~ new_grouping, data = dat) #perform fit using group
         ggsurvplot(fit 
@@ -143,7 +140,6 @@ plotKMInput <- eventReactive(input$KM_plOt_button, {
       else if(input$KM_continous_options=="CV"){
         cutoff_value = as.numeric(input$KM_continous_cutoff)
         dat$new_grouping <- ifelse(dat[, "xvar"] < cutoff_value , "Low", "High")
-        observe({print(head(dat))})
         new_grouping <- as.factor(dat$new_grouping)
         fit <- survfit(Surv(as.numeric(time), as.numeric(factor(censor))) ~ new_grouping, data = dat) #perform fit using group
         ggsurvplot(fit 
