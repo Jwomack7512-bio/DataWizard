@@ -75,10 +75,11 @@ TAB_DATAVIEW <- tabItem(tabName = "TAB_DATAVIEW",
                                 ,conditionalPanel(condition = "input.db_or_dt == 'Load Data Table'",
                                                   column(width = 3
                                                          ,offset = 1
-                                                         ,box(title = "Advanced Options", 
-                                                              status = NULL, 
-                                                              solidHeader = FALSE, 
-                                                              collapsible = TRUE, 
+                                                         ,box(title = "Advanced Options",
+                                                              status = NULL,
+                                                              solidHeader = FALSE,
+                                                              collapsible = TRUE,
+                                                              collapsed = TRUE,
                                                               width = NULL,
                                                               checkboxInput(inputId = "main_option_first_row_not_header"
                                                                             ,label = "No Header Row"
@@ -87,6 +88,25 @@ TAB_DATAVIEW <- tabItem(tabName = "TAB_DATAVIEW",
                                                                             ,label = "Skip Rows"
                                                                             ,value = 0
                                                                             ,min = 0)
+                                                              ,hr()
+                                                              ,selectInput(inputId = "main_option_separator"
+                                                                           ,label = "Column Separator (CSV/TXT only)"
+                                                                           ,choices = c("Comma ( , )"    = ","
+                                                                                       ,"Semicolon ( ; )" = ";"
+                                                                                       ,"Tab"             = "\t"
+                                                                                       ,"Pipe ( | )"      = "|"
+                                                                                       ,"Space"           = " ")
+                                                                           ,selected = ",")
+                                                              ,selectInput(inputId = "main_option_encoding"
+                                                                           ,label = "File Encoding (CSV/TXT only)"
+                                                                           ,choices = c("UTF-8"    = "UTF-8"
+                                                                                       ,"Latin-1"  = "latin1"
+                                                                                       ,"UTF-16"   = "UTF-16")
+                                                                           ,selected = "UTF-8")
+                                                              ,textInput(inputId = "main_option_na_strings"
+                                                                         ,label = "NA String(s) — comma-separated"
+                                                                         ,value = "NA"
+                                                                         ,placeholder = "NA, N/A, ., -99")
                                                          ) #end box
                                                   ) #column end
                                                   )

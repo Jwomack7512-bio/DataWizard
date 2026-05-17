@@ -76,52 +76,76 @@ observeEvent(input$JoinMulti_Send_Query, {
 ################## Selecteding df to use for plotting ##########################
 
 df_join <- reactive({
-  
+
   if(input$db_or_dt == "Load Data Table")
   {
     req(input$datatable_in)
-    if(endsWith(input$datatable_in$datapath, ".csv")) #csv file
-    {
-      read.csv(file=input$datatable_in$datapath
-               ,header = !input$main_option_first_row_not_header
-               ,skip = input$main_option_skip_rows)
-    } 
-    else if(endsWith(input$datatable_in$datapath, ".txt")) #text file
-    {
-      read.table(input$datatable_in$datapath
-                 ,header = !input$main_option_first_row_not_header
-                 ,skip = input$main_option_skip_rows)
-    }
-    else if(endsWith(input$datatable_in$datapath, ".xls")) #old excel
-    {
-      as.data.frame(read_excel(path=input$datatable_in$datapath
-                               ,col_names = !input$main_option_first_row_not_header
-                               ,skip = input$main_option_skip_rows))
-    } 
-    else if(endsWith(input$datatable_in$datapath, ".xlsx")) #new excel
-    {
-      as.data.frame(read_excel(input$datatable_in$datapath
-                               ,col_names = !input$main_option_first_row_not_header
-                               ,skip = input$main_option_skip_rows))
-    }
-    else if(endsWith(input$datatable_in$datapath, ".sav"))
-    {
-      read_sav(input$datatable_in$datapath)
-    }
-    else if(endsWith(input$datatable_in$datapath, ".sas7bdat"))
-    {
-      read_sas(data_file = input$datatable_in$datapath
-               ,skip = input$main_option_skip_rows)
-    }
-    else if(endsWith(input$datatable_in$datapath, "xpt"))
-    {
-      read_xpt(file = input$datatable_in$datapath
-               ,skip = input$main_option_skip_rows)
-    }
+
+    ext <- tolower(tools::file_ext(input$datatable_in$datapath))
+
+    na_strings <- trimws(strsplit(input$main_option_na_strings, ",")[[1]])
+    if (length(na_strings) == 0 || all(na_strings == "")) na_strings <- "NA"
+
+    tryCatch({
+      if (ext == "csv")
+      {
+        read.csv(file        = input$datatable_in$datapath,
+                 header      = !input$main_option_first_row_not_header,
+                 skip        = input$main_option_skip_rows,
+                 sep         = input$main_option_separator,
+                 fileEncoding = input$main_option_encoding,
+                 na.strings  = na_strings)
+      }
+      else if (ext == "txt")
+      {
+        read.table(input$datatable_in$datapath,
+                   header      = !input$main_option_first_row_not_header,
+                   skip        = input$main_option_skip_rows,
+                   sep         = input$main_option_separator,
+                   fileEncoding = input$main_option_encoding,
+                   na.strings  = na_strings)
+      }
+      else if (ext == "xls")
+      {
+        as.data.frame(read_excel(path      = input$datatable_in$datapath,
+                                 col_names = !input$main_option_first_row_not_header,
+                                 skip      = input$main_option_skip_rows))
+      }
+      else if (ext == "xlsx")
+      {
+        as.data.frame(read_excel(input$datatable_in$datapath,
+                                 col_names = !input$main_option_first_row_not_header,
+                                 skip      = input$main_option_skip_rows))
+      }
+      else if (ext == "sav")
+      {
+        as.data.frame(read_sav(input$datatable_in$datapath))
+      }
+      else if (ext == "sas7bdat")
+      {
+        as.data.frame(read_sas(data_file = input$datatable_in$datapath,
+                               skip      = input$main_option_skip_rows))
+      }
+      else if (ext == "xpt")
+      {
+        as.data.frame(read_xpt(file = input$datatable_in$datapath,
+                               skip = input$main_option_skip_rows))
+      }
+      else
+      {
+        showNotification(paste0("Unsupported file type: .", ext,
+                                ". Supported: csv, txt, xls, xlsx, sav, sas7bdat, xpt"),
+                         type = "error", duration = 10)
+        NULL
+      }
+    }, error = function(e) {
+      showNotification(paste("Import error:", conditionMessage(e)),
+                       type = "error", duration = 10)
+      NULL
+    })
   }
   else if(input$db_or_dt == "Connect Database")
   {
-    #set up dataframe if user wants to use a table from the original uploaded database
     if(input$main_datatable_to_use=="uploaded")
     {
       df_out <- dbGetQuery(my_db(), sprintf("SELECT * FROM %s", input$table_from_uploaded_to_use))
@@ -129,9 +153,10 @@ df_join <- reactive({
     else if(input$main_datatable_to_use=='joined')
     {
       df_out <- sqlQuery_join()
-    }  
+    }
+    df_out
   }
-  
+
 })
 
 #observe({colnames(df_join())})

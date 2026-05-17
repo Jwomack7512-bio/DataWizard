@@ -35,6 +35,7 @@ server <- shinyServer(function(input, output, session){
   source(file.path("server", "server_data_for_plotting.R"), local = TRUE)$value
   
   source(file.path("server", "server_datamanagement.R"), local = TRUE)$value
+  source(file.path("server", "server_dataSummary.R"), local = TRUE)$value
 
   source(file.path("server", "server_graphing_scatterplot.R"), local = TRUE)$value
   source(file.path("server", "server_graphing_boxplot.R"), local = TRUE)$value

@@ -268,6 +268,7 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
                                                         selected="p.signif",
                                                         status="primary")
                                     )
+                                   ) #end box
                             ) #end column
                           ), #end fluidRow
 

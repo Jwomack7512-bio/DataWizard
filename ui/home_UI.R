@@ -78,5 +78,40 @@ TAB_Home <- tabItem(tabName = "TAB_Home",
                                      )
                              )
 
-                    
+                    ,hr()
+                    ,fluidRow(
+                       column(width = 12,
+                         box(
+                           title = "Try with Sample Data", status = "info",
+                           solidHeader = TRUE, collapsible = TRUE, width = NULL,
+                           p("Load a built-in R dataset to explore the app's features without uploading a file."),
+                           fluidRow(
+                             column(width = 5,
+                               selectInput(
+                                 inputId = "home_sample_dataset",
+                                 label   = "Select Dataset",
+                                 choices = c(
+                                   "iris — 150 rows, 5 cols, classic classification"     = "iris",
+                                   "mtcars — 32 rows, 11 cols, all numeric"              = "mtcars",
+                                   "diamonds — 53K rows, 10 cols, large mixed dataset"   = "diamonds",
+                                   "airquality — 153 rows, 6 cols, contains missing data"= "airquality",
+                                   "ChickWeight — 578 rows, 4 cols, repeated measures"   = "ChickWeight"
+                                 ),
+                                 selected = "iris"
+                               )
+                             ),
+                             column(width = 3,
+                               div(style = "padding-top: 25px;",
+                                 actionButton(
+                                   inputId = "home_load_sample",
+                                   label   = "Load Dataset",
+                                   class   = "btn-info",
+                                   style   = "color: #fff;"
+                                 )
+                               )
+                             )
+                           )
+                         )
+                       )
+                    )
 )

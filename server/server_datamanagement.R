@@ -557,6 +557,7 @@ modified_df <- eventReactive(input$datamanagement_sendQuery, {
 })
 
 df_to_use <- reactive({
+  if (!is.null(sample_data())) return(sample_data())
   if(input$datamanagement_sendQuery >= 1)
   {
     df <- modified_df()
@@ -565,6 +566,7 @@ df_to_use <- reactive({
   {
     df <- df_join()
   }
+  req(!is.null(df))
   return(df)
 })
 
