@@ -779,6 +779,7 @@ output$dataview_output_rtable <- renderTable(df_to_use(),
 
 #creates a DT style table for data.  One option of conditional panel
 output$dataview_output_DT_table <- renderDataTable(df_to_use()
+                                                   ,rownames = FALSE
                                                    #,filter=ifelse(input$dataview_table_filter_options, "top", "none")
                                                    ,class=ifelse(!input$dataview_table_bordered, "display", "cell-border stripe")
                                                    #,filter="none"
@@ -824,7 +825,7 @@ output$dataview_output_dataTable_structure <- renderDataTable({
       searching = FALSE,
       columnDefs = list(list(className = "dt-left", targets = "_all"))
     ),
-    class = "compact stripe"
+    class = "display"
   ) %>%
     DT::formatStyle("Type",
       backgroundColor = DT::styleEqual(
@@ -871,7 +872,7 @@ output$dataview_output_data_summary <- renderDataTable({
   DT::datatable(
     summary_df,
     rownames = FALSE,
-    class    = "compact stripe",
+    class    = "display",
     colnames = c("Column", "N", "Missing", "Missing %", "Mean", "SD", "Min", "Q1", "Median", "Q3", "Max"),
     options  = list(
       dom       = "t",
@@ -890,7 +891,7 @@ output$dataview_output_dataTable_text <- renderDataTable({
   if (length(cat_cols) == 0) {
     return(DT::datatable(
       data.frame(Message = "No categorical columns in this dataset."),
-      rownames = FALSE, class = "compact stripe",
+      rownames = FALSE, class = "display",
       options = list(dom = "t", paging = FALSE, searching = FALSE)
     ))
   }
@@ -920,7 +921,7 @@ output$dataview_output_dataTable_text <- renderDataTable({
   DT::datatable(
     summary_df,
     rownames = FALSE,
-    class    = "compact stripe",
+    class    = "display",
     colnames = c("Column", "N", "Missing", "Missing %", "Unique Values", "Top Levels (count)"),
     options  = list(
       dom       = "t",

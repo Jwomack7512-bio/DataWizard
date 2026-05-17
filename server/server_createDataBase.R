@@ -83,12 +83,13 @@ output$files = renderPrint({
 })
 
 rv <- reactiveValues(
-  createDb_pressed_last          = FALSE,  # tracks which db path was last used
-  mutate_flag                    = FALSE,
+  createDb_pressed_last            = FALSE,  # tracks which db path was last used
+  mutate_flag                      = FALSE,
   single_upload_table_name_changed = FALSE,
-  db_sent_df                     = NULL,   # full table sent from Load Database tab
-  db_sent_name                   = NULL,   # table name, shown in Data Processing banner
-  active_dp_panel                = NULL    # which toolbar panel is currently visible
+  db_sent_df                       = NULL,   # full table sent from Load Database tab
+  db_sent_name                     = NULL,   # table name, shown in Data Processing banner
+  active_dp_panel                  = NULL,   # which DP toolbar panel is currently visible
+  active_scatter_panel             = NULL    # which scatter toolbar panel is currently visible
 )
 
 

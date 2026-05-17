@@ -50,6 +50,8 @@ library(survminer)
 library(gridExtra)
 library(haven)
 library(readxl)
+library(ggsci)
+library(ggthemes)
 tryCatch(library(csv2sql), error = function(e) NULL)
 tryCatch(library(PresenceAbsence), error = function(e) NULL)
 tryCatch(library(vtable), error = function(e) NULL)
@@ -100,7 +102,11 @@ jsSelectMenuSubItem <- "shinyjs.selectMenuSubItem = function(i){
 
 dbHeader <-
     dashboardHeader(
-        title = tagList(img(src = "test.png", height = "40", width = "40"), "My Title")
+        title = tagList(
+            img(src = "datawizard_logo.svg", height = "36", width = "36",
+                style = "margin-right: 8px; vertical-align: middle;"),
+            span("DataWizard", style = "vertical-align: middle;")
+        )
 )
 
 ui <- dashboardPage(skin = 'blue',
@@ -137,7 +143,6 @@ ui <- dashboardPage(skin = 'blue',
                                  ,menuSubItem("Cox Model", tabName = "TAB_COX_SURVIVAL"))
                         ,menuItem("Contributions", tabName = "TAB_Contributions")
 
-                        ,absolutePanel("Funded by CTSI", bottom = 0, left = 130, fixed = TRUE)
                       )#end SideBarMenu
                     ), #end dashboardSidebar
                     body = dashboardBody(
