@@ -2,874 +2,428 @@
 #-------------------------------------------------------------------------
 #  Justin Womack
 #  July 22, 2020
-#  Last Update: August 15, 2020
+#  Last Update: May 16, 2026
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
 TAB_DATAVIEW <- tabItem(tabName = "TAB_DATAVIEW",
-        #this row will create a tabbox that will be used to play with the data. 
-        #ideal it can select rows, filter, and other such options
-        
-        fluidRow(column(width = 12,
-          box(
-            #this is a box that holds the import data options.
-            title = "Data Processing", 
-            statu = "primary", 
-            solidHeader = TRUE, 
-            collapsible = TRUE, 
-            width = NULL,
-            tabBox(
-              title = NULL, 
-              width = 12, 
-              # The id lets us use input$tabset1 on the server to find the current tab
-              id = "tabset1",
-#__________________________________________________________________________________________________________
 
-
-#TABPANEL: IMPORT DATA
-
-
-#__________________________________________________________________________________________________________
-
-              tabPanel("Choose Data",
-                       fluidRow(column(width = 8,
-                                       div(style = "padding-left: 20px;",
-                                           awesomeRadio(inputId = "db_or_dt"
-                                                        ,label = "Where to load data from"
-                                                        ,choices = c("Connect Database", "Load Data Table")
-                                                        ,inline = TRUE
-                                                        ,status = "danger"))
-                                       ,conditionalPanel(condition = "input.db_or_dt == 'Connect Database'",
-                                                        
-                                                        pickerInput(inputId = "main_datatable_to_use",
-                                                                    label = "Datatable to use",
-                                                                    choices = c("Uploaded database" = "uploaded",
-                                                                                "Joined Table" = "joined",
-                                                                                "MultiJoined Table" = "multiJoin"),
-                                                                    selected = "joined"),
-                                                        conditionalPanel(condition = "input.main_datatable_to_use=='uploaded'",
-                                                                         pickerInput(inputId = "table_from_uploaded_to_use",
-                                                                                     label = "Select Table to",
-                                                                                     choices = c()))
-                                                        
-                                                        # ,column(width=3,
-                                                        #        radioButtons(
-                                                        #                inputId = "dataUI_TABLE_OPTIONS",
-                                                        #                label = "Select Table Style",
-                                                        #                choices = c("rhandsomeTable", "R Default Table", "Data Table from DT Package")))
-                                                        
-                                       )
-                                       ,conditionalPanel(condition = "input.db_or_dt == 'Load Data Table'",
-                                                         bs_embed_tooltip(
-                                                                 fileInput(inputId = "datatable_in", 
-                                                                           label = "Import File"),
-                                                                 title = "File types: .csv, .txt, .xls, xlsx, .sav, .sas7bdat, .xpt",
-                                                                 placement = "right")
-                                       )
-                                       ,pickerInput(inputId = "main_column_select",
-                                                   label = "Columns to Use",
-                                                   multiple = TRUE,
-                                                   options = list(`actions-box` = TRUE),
-                                                   choices = c())
-                                       )
-                                ,conditionalPanel(condition = "input.db_or_dt == 'Load Data Table'",
-                                                  column(width = 3
-                                                         ,offset = 1
-                                                         ,box(title = "Advanced Options",
-                                                              status = NULL,
-                                                              solidHeader = FALSE,
-                                                              collapsible = TRUE,
-                                                              collapsed = TRUE,
-                                                              width = NULL,
-                                                              checkboxInput(inputId = "main_option_first_row_not_header"
-                                                                            ,label = "No Header Row"
-                                                                            ,value = FALSE)
-                                                              ,numericInput(inputId = "main_option_skip_rows"
-                                                                            ,label = "Skip Rows"
-                                                                            ,value = 0
-                                                                            ,min = 0)
-                                                              ,hr()
-                                                              ,selectInput(inputId = "main_option_separator"
-                                                                           ,label = "Column Separator (CSV/TXT only)"
-                                                                           ,choices = c("Comma ( , )"    = ","
-                                                                                       ,"Semicolon ( ; )" = ";"
-                                                                                       ,"Tab"             = "\t"
-                                                                                       ,"Pipe ( | )"      = "|"
-                                                                                       ,"Space"           = " ")
-                                                                           ,selected = ",")
-                                                              ,selectInput(inputId = "main_option_encoding"
-                                                                           ,label = "File Encoding (CSV/TXT only)"
-                                                                           ,choices = c("UTF-8"    = "UTF-8"
-                                                                                       ,"Latin-1"  = "latin1"
-                                                                                       ,"UTF-16"   = "UTF-16")
-                                                                           ,selected = "UTF-8")
-                                                              ,textInput(inputId = "main_option_na_strings"
-                                                                         ,label = "NA String(s) — comma-separated"
-                                                                         ,value = "NA"
-                                                                         ,placeholder = "NA, N/A, ., -99")
-                                                         ) #end box
-                                                  ) #column end
-                                                  )
-                                
-                               )
-
-                       
-                       ),#end tablPanel ImportData
-
-
-#__________________________________________________________________________________________________________
-
-#TABPANEL: FILTER DATA
-
-#__________________________________________________________________________________________________________
-
-              tabPanel("Filter",
-                       fluidRow(
-                         column(width = 3,
-                                pickerInput(
-                                  inputId = "FILTER_NUMBER_OPTIONS",
-                                  label = "Number of Filters to Apply",
-                                  choices = c("No Filters",
-                                              "1",
-                                              "2", 
-                                              "3", 
-                                              "4"
-                                              ,"5"
-                                              ,"6"
-                                              ,"7"
-                                              ,"8"))
-                                )
-                       ), #endFluidRow
-                       div(id="filter_div_1",
-                       fluidRow(
-                         column(width=2,
-                                #This div is used to center checkboxInputs because checkbox inputs want to
-                                #personally annoy me and be out of line with everything else in the FluidRow
-                                div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                materialSwitch(inputId="filter_on_1",
-                                               label="Filter 1",
-                                               value=FALSE,
-                                               status='primary'))),
-                         column(width = 2,
-                                selectInput(inputId="filter_var_1",
-                                            label = "Variable",
-                                            character())),
-                         #uiOutput("filter_var_ui")),
-                         column(width = 2,
-                                pickerInput(inputId="filter_sym_1",
-                                            label = "Condition",
-                                            choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                         column(width = 3,
-                                #this opens a panel for categorical inputs for the user
-                                conditionalPanel(condition="input.filter_sym_1=='=' || input.filter_sym_1=='>' || input.filter_sym_1=='<' || input.filter_sym_1=='!='",
-                                                 textInput(inputId="filter_text_1",
-                                                           label="Value",
-                                                           value = "")),
-                                conditionalPanel(condition="input.filter_sym_1=='between' || input.filter_sym_1=='!between'" ,
-                                                 textInput(inputId="filter_num_min_1",
-                                                              label="Lower Limit",
-                                                              value=""))),
-                         column(width = 3,
-                                        conditionalPanel(condition="input.filter_sym_1=='between' || input.filter_sym_1=='!between'",
-                                                          textInput(inputId="filter_num_max_1",
-                                                                       label="Upper Limit",
-                                                                        value=""))
-                                ) #end Column
-                       ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       #this div uses shinyjs to hide this filter row.  This row will be added depending on the value
-                       #of FILTER_NUMBER_OPTIONS
-                       div(id="filter_div_2",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_2",
-                                                             label="Filter 2",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_2",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_2",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_2=='=' || input.filter_sym_2=='>' || input.filter_sym_2=='<' || input.filter_sym_2=='!='",
-                                                           textInput(inputId="filter_text_2",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_2=='between' || input.filter_sym_2=='!between'" ,
-                                                           textInput(inputId="filter_num_min_2",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_2=='between' || input.filter_sym_2=='!between'",
-                                                           textInput(inputId="filter_num_max_2",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_3",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_3",
-                                                             label="Filter 3",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_3",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_3",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_3=='=' || input.filter_sym_3=='>' || input.filter_sym_3=='<' || input.filter_sym_3=='!='",
-                                                           textInput(inputId="filter_text_3",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_3=='between' || input.filter_sym_3=='!between'" ,
-                                                           textInput(inputId="filter_num_min_3",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_3=='between' || input.filter_sym_3=='!between'",
-                                                           textInput(inputId="filter_num_max_3",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_4",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_4",
-                                                             label="Filter 4",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_4",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_4",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_4=='=' || input.filter_sym_4=='>' || input.filter_sym_4=='<' || input.filter_sym_4=='!='",
-                                                           textInput(inputId="filter_text_4",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_4=='between' || input.filter_sym_4=='!between'" ,
-                                                           textInput(inputId="filter_num_min_4",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_4=='between' || input.filter_sym_4=='!between'",
-                                                           textInput(inputId="filter_num_max_4",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_5",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_5",
-                                                             label="Filter 5",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_5",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_5",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_5=='=' || input.filter_sym_5=='>' || input.filter_sym_5=='<' || input.filter_sym_5=='!='",
-                                                           textInput(inputId="filter_text_5",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_5=='between' || input.filter_sym_5=='!between'" ,
-                                                           textInput(inputId="filter_num_min_5",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_5=='between' || input.filter_sym_5=='!between'",
-                                                           textInput(inputId="filter_num_max_5",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_6",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_6",
-                                                             label="Filter 6",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_6",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_6",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_6=='=' || input.filter_sym_6=='>' || input.filter_sym_6=='<' || input.filter_sym_6=='!='",
-                                                           textInput(inputId="filter_text_6",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_6=='between' || input.filter_sym_6=='!between'" ,
-                                                           textInput(inputId="filter_num_min_6",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_6=='between' || input.filter_sym_6=='!between'",
-                                                           textInput(inputId="filter_num_max_6",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_7",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_7",
-                                                             label="Filter 7",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_7",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_7",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_7=='=' || input.filter_sym_7=='>' || input.filter_sym_7=='<' || input.filter_sym_7=='!='",
-                                                           textInput(inputId="filter_text_7",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_7=='between' || input.filter_sym_7=='!between'" ,
-                                                           textInput(inputId="filter_num_min_7",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_7=='between' || input.filter_sym_7=='!between'",
-                                                           textInput(inputId="filter_num_max_7",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       div(id="filter_div_8",
-                           fluidRow(
-                                   column(width=2,
-                                          #This div is used to center checkboxInputs because checkbox inputs want to
-                                          #personally annoy me and be out of line with everything else in the FluidRow
-                                          div(style="display: inline-block;vertical-align:top; padding-top:30px;",
-                                              materialSwitch(inputId="filter_on_8",
-                                                             label="Filter 8",
-                                                             value=FALSE,
-                                                             status='primary'))),
-                                   column(width = 2,
-                                          selectInput(inputId="filter_var_8",
-                                                      label = "Variable",
-                                                      character())),
-                                   #uiOutput("filter_var_ui")),
-                                   column(width = 2,
-                                          pickerInput(inputId="filter_sym_8",
-                                                      label = "Condition",
-                                                      choices = c("=", "!=", "<", ">", "between", "!between", "remove NA"))),
-                                   column(width = 3,
-                                          #this opens a panel for categorical inputs for the user
-                                          conditionalPanel(condition="input.filter_sym_8=='=' || input.filter_sym_8=='>' || input.filter_sym_8=='<' || input.filter_sym_8=='!='",
-                                                           textInput(inputId="filter_text_8",
-                                                                     label="Value",
-                                                                     value = "")),
-                                          conditionalPanel(condition="input.filter_sym_8=='between' || input.filter_sym_8=='!between'" ,
-                                                           textInput(inputId="filter_num_min_8",
-                                                                     label="Lower Limit",
-                                                                     value=""))),
-                                   column(width = 3,
-                                          conditionalPanel(condition="input.filter_sym_8=='between' || input.filter_sym_8=='!between'",
-                                                           textInput(inputId="filter_num_max_8",
-                                                                     label="Upper Limit",
-                                                                     value=""))
-                                   ) #end Column
-                           ) #endFluidROW
-                       ) %>%shinyjs::hidden(),
-                       "Note: if filtering by date, you may need to convert the values using the convert function in the edit tab"
-                       
-              ),#end tabPanel
-
-#__________________________________________________________________________________________________________
-
-
-#TABPANEL: Mutate DATA
-
-
-#__________________________________________________________________________________________________________
-
-tabPanel("Create Variable",
-         #uiOutput("checkbox")),
-         fluidRow(
-           column(width=6,
-                  #buttons to switch case for mutate options - transformation,
-                  radioGroupButtons(inputId="mutate_radio_options",
-                                    label="Choices",
-                                    choices=c("Transformations" = "Transformations",
-                                              "Conditional Mutation" = "Conditional_mutate",
-                                              "Multiple Conditions" = "Multiple_conditions",
-                                              "Date Difference" = "Date_difference"),
-                                    status="primary"))),
-                  #conditionalPanel for Transformation selection
-                  conditionalPanel(condition="input.mutate_radio_options =='Transformations'",
-                                   fluidRow(
-                                     column(width=3,
-                                            #pickerOptions for transformation options
-                                            pickerInput(inputId="mutate_transformation_options",
-                                                        label="Select Transformation",
-                                                        choices=c("log(x)" = "log",
-                                                                  "log(x+1)" = "logp1",
-                                                                  "sqrt(x)" = "sqrt",
-                                                                  "ax+b" = "axpb"))
-                                            ), #end column
-
-                                     #conditional panel for log options
-                                     conditionalPanel(condition="input.mutate_transformation_options == 'log'",
-
-                                                        column(width=3,
-                                                             selectInput(inputId="mutate_trans_log",
-                                                                         label="Select Column for log(x)",
-                                                                         choices = character())),
-                                                        column(width=3,
-                                                             textInput(inputId="mutate_trans_log_name",
-                                                                       label="New Variable Name",
-                                                                       value="",
-                                                                       placeholder="Type variable name here"))),
-                                     #conditional panel for log(x+1)
-                                     conditionalPanel(condition="input.mutate_transformation_options == 'logp1'",
-
-                                                      column(width=3,
-                                                             selectInput(inputId="mutate_trans_logp1",
-                                                                         label="Select Column for log(x+1)",
-                                                                         choices = character())),
-                                                      column(width=3,
-                                                             textInput(inputId="mutate_trans_logp1_name",
-                                                                       label="New Variable Name",
-                                                                       value="",
-                                                                       placeholder="Type variable name here"))),
-                                     #conditional panel for sqrt(x)
-                                     conditionalPanel(condition="input.mutate_transformation_options == 'sqrt'",
-
-                                                      column(width=3,
-                                                             selectInput(inputId="mutate_trans_sqrt",
-                                                                         label="Select Column for sqrt(x)",
-                                                                         choices = character())),
-                                                      column(width=3,
-                                                             textInput(inputId="mutate_trans_sqrt_name",
-                                                                       label="New Variable Name",
-                                                                       value="",
-                                                                       placeholder="Type variable name here"))),
-                                     #conditional panel for ax + b
-                                     conditionalPanel(condition="input.mutate_transformation_options == 'axpb'",
-
-                                                      column(width=3,
-                                                             selectInput(inputId="mutate_trans_axpb",
-                                                                         label="Select Column for x",
-                                                                         choices = character())),
-                                                      column(width=3,
-                                                             textInput(inputId="mutate_trans_axpb_name",
-                                                                       label="New Variable Name",
-                                                                       value="",
-                                                                       placeholder="Type variable name here")))
-
-
-
-
-                                  ),#end fluidRow
-                                  #this conditional panel displays a and b options for ax+b
-                                  #The other panel is based on a fluid row.  This uses additional rows so had to be created outside the initial fluidrow
-                                  conditionalPanel(condition="input.mutate_transformation_options == 'axpb'",
-                                                   fluidRow(column(width=3,
-                                                                   offset = 3,
-                                                                   textInput(inputId="mutate_trans_axpb_a",
-                                                                             label = "a",
-                                                                             value=""))
-                                                   ),#end fluidRow
-                                                   fluidRow(column(width=3,
-                                                                   offset = 3,
-                                                                   textInput(inputId="mutate_trans_axpb_b",
-                                                                             label = "b",
-                                                                             value=""))
-                                                   )#end fluidRow
-                                  ),#end conditional Panel
-                                  conditionalPanel(condition="input.mutate_transformation_options=='logp1'",
-                                                   fluidRow(column(width=3,
-                                                                   checkboxInput(inputId="logp1_custom_input",
-                                                                                 label="Input Custom Value",
-                                                                                 value = FALSE)),
-                                                            conditionalPanel(condition="input.logp1_custom_input",
-                                                                           column(width=3,
-                                                                                  textInput(inputId="logp1_custom_input_value",
-                                                                                            label = "Custom Value",
-                                                                                            value= "")))
-                                                            ) #end FluidRow
-                                                   )#end conditionalPanel logp1
-
-                            ),#end conditionalPanel for transformation selection
-         conditionalPanel(condition="input.mutate_radio_options =='Conditional_mutate'",
-                          fluidRow(column(width=3,
-                                          prettyCheckbox(inputId="mutate_conditMut_isChar",
-                                                         label="Condition is non numeric",
-                                                         value = FALSE))),
-
-                                           fluidRow(
-                                             column(width = 3,
-                                                    selectInput(inputId="conditional_mutate_var",
-                                                                label = "Variable",
-                                                                choices=character())),
-                                             column(width = 2,
-                                                    pickerInput(inputId="conditional_mutate_condition",
-                                                                label = "Condition",
-                                                                choices =  c("=" = "==",
-                                                                             "!=" = "!=",
-                                                                             "<" = "<",
-                                                                             ">" = ">"))),
-                                             column(width = 3,
-                                                    textInput(inputId="conditional_mutate_condition_text",
-                                                              label="Categorical Input",
-                                                              value = "")),
-                                             column(width=3,
-                                                    textInput(inputId="conditional_mutate_name",
-                                                              label="New Variable Name",
-                                                              value="",
-                                                              placeholder="Type variable name here"))
-                                ),#end fluidRow
-                          fluidRow(
-                                  column(width=3,
-                                         offset=8,
-                                         textInput(inputId="conditional_mutate_value_condit_true",
-                                                   label = "Value if Conditional Statement is True",
-                                                   value = ""),
-                                  ) #end Column
-                          ), #end Fluidrow
-                          fluidRow(
-                                  column(width=3,
-                                         offset=8,
-                                         textInput(inputId="conditional_mutate_value_condit_false",
-                                                   label="Value if Conditional Statement is False",
-                                                   value=""))
-                          )#end fluidRow
-                      ),#end conditional Panel Conditional Mutate
-         conditionalPanel(condition="input.mutate_radio_options =='Multiple_conditions'",
-                          fluidRow(column(width=4,
-                                          selectInput(inputId="mutate_multicondit_select_column",
-                                                      label="Select Column to Perform Mutate On",
-                                                      choices=character())),
-                                   column(width=4,
-                                          div(style="display: inline-block;vertical-align:top;padding-top:20px",
-                                                  actionButton(inputId = "push_options_for_multiConditions",
-                                                               label = 'Begin',
-                                                               class="btn-primary",
-                                                               style="color:#FFF"), alight="left"))
-                                   ), #end FluidRow
-
-                          hr(),
-                          fluidRow(column(width=4,
-                                          uiOutput("multiple_outputs_select_colunms")),
-
-                                   column(width=4,
-                                          uiOutput("mulitple_outputs_categorical"))
-                                  )#end fluidRow
-         ),#end conditionalPanel for multiple conditions
-         conditionalPanel(condition="input.mutate_radio_options =='Date_difference'",
-                          fluidRow(column(width=9,
-                                          pickerInput(inputId="date1",
-                                                      label="First Column of Dates",
-                                                      choices = c()),
-                                          pickerInput(inputId="date2",
-                                                      label="Second Column of Dates",
-                                                      choices = c()),
-                                          textInput(inputId="date_difference_name",
-                                                    label="Column Name of Date Difference",
-                                                    value="",
-                                                    placeholder = "New Variable Name"),
-                                          "*Difference = First Column of Dates - Second Column of Dates"),
-                                   column(width=3,
-                                          prettyRadioButtons(inputId = "date_difference_units",
-                                                               label = "Units"
-                                                               ,choices = c("auto",
-                                                                            "weeks",
-                                                                            "days",
-                                                                            "hours",
-                                                                            "mins")))
-                                   )
-                          
-         )
-
-         # ,fluidRow(column(width=12,
-         #                 actionButton(inputId = "mutate_push",
-         #                            label = 'Mutate',
-         #                            class="btn-primary",
-         #                            style="color:#FFF")),
-         #          align="right")
-                  #) #end column
-                #) #end fluidRow
-         ),#end tabPanel
-
-#__________________________________________________________________________________________________________
-
-
-#TABPANEL: EDIT DATA
-
-
-#__________________________________________________________________________________________________________
-
-            tabPanel("Edit",
-                     radioGroupButtons(inputId="edit_radio_options",
-                                       label="Choices",
-                                       choices=c("Value Change" = "val_change"
-                                                 ,"Convert" = "num_2_char"),
-                                       status="primary"),
-                     conditionalPanel(condition="input.edit_radio_options=='val_change'",
-                                      fluidRow(column(width=4,
-                                                      selectInput(inputId="data_edit_select_column",
-                                                                  label="Select Column of data to Change",
-                                                                  choices = character())),
-                                               column(width=3,
-                                                      pickerInput(inputId="data_edit_select_value",
-                                                                  label = "Select value to change",
-                                                                  choices=character())),
-                                               column(width=3,
-                                                      textInput(inputId="data_edit_new_value",
-                                                                label="Change to:",
-                                                                value=""))
-                                      )#end fluidRow
-                                      ),#end conditionalPanel
-                     conditionalPanel(condition="input.edit_radio_options=='num_2_char'",
-                                      radioButtons(inputId="edit_numChar_conversion_choice",
-                                                   label= "Select Column to Convert from",
-                                                   choices=c("Numeric to Character" = "num2char"
-                                                             ,"Character to Numeric" = "char2num"
-                                                             ,"Convert to Date" = "str2date")),
-                                      fluidRow(column(width=3,
-                                                      selectInput(inputId="edit_data_column_to_convert_numChar",
-                                                                  label="Select Column to Convert",
-                                                                  choices=character())),
-                                               column(width=3,
-                                                      "Type of Current Var:",
-                                                      verbatimTextOutput("edit_typeofVar"))
-                                               ),#end fluidRow
-
-                                      )#end conditionalPanel edit radio options
-
-                     ),#end TabPanel Edit
-#__________________________________________________________________________________________________________
-
-#TABPANEL: SORT DATA
-
-#__________________________________________________________________________________________________________
-
-              tabPanel("Sort",
-
-                       fluidRow(
-                         column(width = 3,
-                                radioGroupButtons(
-                                  inputId = "ARRANGE_NUMBER_OPTIONS",
-                                  label = "Number of Variables to Sort By",
-                                  choices = c("One",
-                                              "Two"),
-                                  justified = TRUE,
-                                  checkIcon = list(
-                                    yes = icon("ok",
-                                               lib = "glyphicon"))
-                                )
-                         )#endCOlumn
-                       ), #endFluidRow
-
-                       fluidRow(
-                         column(width=1,
-                                div(style = "display: inline-block;"),
-                                materialSwitch(inputId="arrange_on_1",
-                                            label='Turn On',
-                                            value=FALSE,
-                                            status='primary')),
-                         column(width=4,
-                                selectInput(inputId="arrange1",
-                                            label="Variable",
-                                            choices = character())),
-
-                         column(width=2,
-                                div(style = "display: inline-block;"),
-                                checkboxInput(inputId="desc1",
-                                              label="Descending Order"))
-                       ), #end Fluid Row
-
-                       div(id="sort_div",
-                           fluidRow(
-                             column(width=1,
-                                    div(style = "display: inline-block;"),
-                                    materialSwitch(inputId="arrange_on_2",
-                                                   label='Turn On',
-                                                   value=FALSE,
-                                                   status='primary')),
-                             column(width=4,
-                                    selectInput(inputId="arrange2",
-                                                label="Variable",
-                                                character())),
-                             column(width=2,
-                                    div(style = "display: inline-block;"),
-                                    checkboxInput(inputId="desc2",
-                                                  label="Descending Order"))
-                           )#end Fluid Row
-                       ) %>%shinyjs::hidden()
-
-              ),#end tabPanel
-
-
-#__________________________________________________________________________________________________________
-
-#TABPANEL: Table Options
-
-#__________________________________________________________________________________________________________
-
-tabPanel("Table Options"
-         # ,checkboxInput("dataview_table_filter_options"
-                       # ,label = "Show Table Filters"
-                       # ,value=FALSE)
-         ,checkboxInput(inputId = "dataview_table_bordered"
-                        ,label = "Bordered Table"
-                        ,value=FALSE)
-         
-),
-
-#__________________________________________________________________________________________________________
-
-#TABPANEL: DOWNLOAD DATA
-
-#__________________________________________________________________________________________________________
-
-              tabPanel("Download Data",
-                       textInput(inputId ="dataview_download_title",
-                                 label=NULL,
-                                 value = "",
-                                 placeholder = "Type Download TItle",
-                                 width = NULL
-                       ),
-                       # radioGroupButtons(
-                       #   inputId = "dataview_download_radiobuttons",
-                       #   label = NULL,
-                       #   choices = c(".jpg",
-                       #               ".png", ".pdf"),
-                       #   individual = TRUE,
-                       #   checkIcon = list(
-                       #     yes = tags$i(class = "fa fa-circle",
-                       #                  style = "color: steelblue"),
-                       #     no = tags$i(class = "fa fa-circle-o",
-                       #                 style = "color: steelblue"))
-                       # ),
-                       downloadBttn(outputId="downloadData",
-                                    label="Download",
-                                    style="unite",
-                                    color="primary",
-                                    size="sm",
-                                    block=FALSE,
-                                    no_outline=FALSE)
-
-              )#end tabPanel
-
-            )#end tabBox
-                ,fluidRow(column(width=12,
-                                 actionButton(inputId = "datamanagement_sendQuery",
-                                             label = 'Send Query',
-                                             class="btn-primary",
-                                             style="color:#FFF")),
-                         align="right")
-          ) #end box
-         )#end column
-        ),#end fluidRow
-#__________________________________________________________________________________________________________
-
-#Table Output using Conditional Panels
-
-#__________________________________________________________________________________________________________
-
-        radioGroupButtons(
-                inputId = "dataView_type_of_view",
-                label = "Type of View",
-                choices = c("View" = "DataView",
-                            "Structure" = "data_struc",
-                            "Summary" = "data_sum"),
-                justified = TRUE,
-                checkIcon = list(
-                        yes = icon("ok",
-                                   lib = "glyphicon"))),
-        hr(),
-        conditionalPanel(condition="input.dataView_type_of_view=='DataView'",
-                                DT::dataTableOutput("dataview_output_DT_table")),
-        # conditionalPanel(condition="input.dataUI_TABLE_OPTIONS=='rhandsomeTable'",
-        #                  rHandsontableOutput("dataview_output_rhandsometable")),
-        # conditionalPanel(condition="input.dataUI_TABLE_OPTIONS=='R Default Table'",
-        #                  div(style = 'overflow-x: scroll', tableOutput("dataview_output_rtable"))),
-        # conditionalPanel(condition="input.dataUI_TABLE_OPTIONS=='Data Table from DT Package'",
-        #                  DT::dataTableOutput("dataview_output_DT_table"))),
-        conditionalPanel(condition="input.dataView_type_of_view=='data_struc'",
-                                          verbatimTextOutput("dataview_output_dataTable_structure")),
-        conditionalPanel(condition="input.dataView_type_of_view=='data_sum'",
-                                          "Numerical",
-                                          DT::dataTableOutput("dataview_output_data_summary"),
-                                          "Categorical",
-                                          DT::dataTableOutput("dataview_output_dataTable_text")
-                                        # verbatimTextOutput("myTableSummary")
-                         )
-
-
-
-
-
-)#end tabitem
-
-
-
-
+  # ── Hidden: tabset1 replacement (server reads input$tabset1 for Edit/Create Variable) ──
+  shinyjs::hidden(
+    selectInput("tabset1", NULL,
+                choices  = c("Data Source", "Filter", "Create Variable", "Edit", "Sort", "Download"),
+                selected = "Filter")
+  ),
+
+  # ── Hidden: source compat inputs (df_join + join wizard depend on these) ──
+  shinyjs::hidden(
+    div(id = "dp_hidden_source_inputs",
+      radioGroupButtons("db_or_dt", NULL,
+                        choices = c("Connect Database", "Load Data Table"),
+                        selected = "Load Data Table"),
+      pickerInput("main_datatable_to_use", NULL,
+                  choices = c("uploaded", "joined", "multiJoin"), selected = "joined"),
+      pickerInput("table_from_uploaded_to_use", NULL, choices = c())
+    )
+  ),
+
+  # ── Database override banner ─────────────────────────────────────────────
+  uiOutput("dp_db_source_banner"),
+
+  # ── Toolbar ──────────────────────────────────────────────────────────────
+  div(class = "dp-toolbar",
+    div(class = "dp-toolbar-left",
+      actionButton("tb_data_source", HTML("<i class='fa fa-upload'></i> Data Source"),
+                   class = "btn dp-tb-btn"),
+      actionButton("tb_filter",      HTML("<i class='fa fa-filter'></i> Filter"),
+                   class = "btn dp-tb-btn"),
+      actionButton("tb_create_var",  HTML("<i class='fa fa-plus-circle'></i> Transform"),
+                   class = "btn dp-tb-btn"),
+      actionButton("tb_edit",        HTML("<i class='fa fa-pencil'></i> Edit / Convert"),
+                   class = "btn dp-tb-btn"),
+      actionButton("tb_sort",        HTML("<i class='fa fa-sort'></i> Sort"),
+                   class = "btn dp-tb-btn"),
+      div(class = "dp-toolbar-sep"),
+      actionButton("tb_download",    HTML("<i class='fa fa-download'></i> Download"),
+                   class = "btn dp-tb-btn")
+    ),
+    div(class = "dp-toolbar-right",
+      actionButton("datamanagement_sendQuery",
+                   HTML("<i class='fa fa-play'></i>&nbsp; Apply &amp; Preview"),
+                   class = "btn btn-success dp-tb-apply",
+                   style = "color:#fff;")
+    )
+  ),
+
+  # ── Collapsible panels ────────────────────────────────────────────────────
+
+  # DATA SOURCE panel
+  div(id = "dp_panel_data_source", class = "dp-panel",
+    div(class = "dp-panel-title", icon("upload"), " Data Source"),
+    fluidRow(
+      column(width = 5,
+        bs_embed_tooltip(
+          fileInput("datatable_in", "Upload a data file"),
+          title = "Supported: .csv, .txt, .xls, .xlsx, .sav, .sas7bdat, .xpt",
+          placement = "right"
+        )
+      ),
+      column(width = 3,
+        div(class = "dp-panel-note",
+          icon("info-circle"),
+          HTML(" For database data, use <strong>Load Database</strong> and click <strong>Send to Data Processing</strong>.")
+        )
+      ),
+      column(width = 4,
+        tags$details(
+          tags$summary(class = "dp-advanced-toggle", icon("cog"), " Advanced Options"),
+          div(class = "dp-advanced-body",
+            checkboxInput("main_option_first_row_not_header", "No Header Row", FALSE),
+            numericInput("main_option_skip_rows", "Skip Rows", 0, min = 0),
+            selectInput("main_option_separator", "Column Separator (CSV/TXT)",
+                        choices = c("Comma ( , )" = ",", "Semicolon ( ; )" = ";",
+                                    "Tab" = "\t", "Pipe ( | )" = "|", "Space" = " "),
+                        selected = ","),
+            selectInput("main_option_encoding", "File Encoding (CSV/TXT)",
+                        choices = c("UTF-8" = "UTF-8", "Latin-1" = "latin1", "UTF-16" = "UTF-16"),
+                        selected = "UTF-8"),
+            textInput("main_option_na_strings", "NA String(s) — comma-separated",
+                      "NA", placeholder = "NA, N/A, ., -99")
+          )
+        )
+      )
+    ),
+    div(class = "dp-column-select-row",
+      pickerInput("main_column_select", "Columns to include:",
+                  multiple = TRUE, options = list(`actions-box` = TRUE), choices = c())
+    )
+  ) %>% shinyjs::hidden(),
+
+  # FILTER panel
+  div(id = "dp_panel_filter", class = "dp-panel",
+    div(class = "dp-panel-title", icon("filter"), " Filter Rows"),
+    fluidRow(
+      column(width = 3,
+        pickerInput("FILTER_NUMBER_OPTIONS", "Number of filters to apply",
+                    choices = c("No Filters","1","2","3","4","5","6","7","8"))
+      ),
+      column(width = 9,
+        div(class = "dp-panel-note",
+          icon("info-circle"),
+          " Enable each filter row with the toggle, then set the column, condition, and value.",
+          HTML("<br><small>To filter a date column, first convert it in the Edit panel.</small>")
+        )
+      )
+    ),
+    div(id = "filter_div_1",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_1","Filter 1",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_1","Variable",character())),
+        column(width=2, pickerInput("filter_sym_1","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_1=='='||input.filter_sym_1=='>'||input.filter_sym_1=='<'||input.filter_sym_1=='!='",
+            textInput("filter_text_1","Value","")),
+          conditionalPanel("input.filter_sym_1=='between'||input.filter_sym_1=='!between'",
+            textInput("filter_num_min_1","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_1=='between'||input.filter_sym_1=='!between'",
+            textInput("filter_num_max_1","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_2",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_2","Filter 2",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_2","Variable",character())),
+        column(width=2, pickerInput("filter_sym_2","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_2=='='||input.filter_sym_2=='>'||input.filter_sym_2=='<'||input.filter_sym_2=='!='",
+            textInput("filter_text_2","Value","")),
+          conditionalPanel("input.filter_sym_2=='between'||input.filter_sym_2=='!between'",
+            textInput("filter_num_min_2","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_2=='between'||input.filter_sym_2=='!between'",
+            textInput("filter_num_max_2","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_3",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_3","Filter 3",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_3","Variable",character())),
+        column(width=2, pickerInput("filter_sym_3","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_3=='='||input.filter_sym_3=='>'||input.filter_sym_3=='<'||input.filter_sym_3=='!='",
+            textInput("filter_text_3","Value","")),
+          conditionalPanel("input.filter_sym_3=='between'||input.filter_sym_3=='!between'",
+            textInput("filter_num_min_3","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_3=='between'||input.filter_sym_3=='!between'",
+            textInput("filter_num_max_3","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_4",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_4","Filter 4",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_4","Variable",character())),
+        column(width=2, pickerInput("filter_sym_4","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_4=='='||input.filter_sym_4=='>'||input.filter_sym_4=='<'||input.filter_sym_4=='!='",
+            textInput("filter_text_4","Value","")),
+          conditionalPanel("input.filter_sym_4=='between'||input.filter_sym_4=='!between'",
+            textInput("filter_num_min_4","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_4=='between'||input.filter_sym_4=='!between'",
+            textInput("filter_num_max_4","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_5",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_5","Filter 5",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_5","Variable",character())),
+        column(width=2, pickerInput("filter_sym_5","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_5=='='||input.filter_sym_5=='>'||input.filter_sym_5=='<'||input.filter_sym_5=='!='",
+            textInput("filter_text_5","Value","")),
+          conditionalPanel("input.filter_sym_5=='between'||input.filter_sym_5=='!between'",
+            textInput("filter_num_min_5","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_5=='between'||input.filter_sym_5=='!between'",
+            textInput("filter_num_max_5","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_6",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_6","Filter 6",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_6","Variable",character())),
+        column(width=2, pickerInput("filter_sym_6","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_6=='='||input.filter_sym_6=='>'||input.filter_sym_6=='<'||input.filter_sym_6=='!='",
+            textInput("filter_text_6","Value","")),
+          conditionalPanel("input.filter_sym_6=='between'||input.filter_sym_6=='!between'",
+            textInput("filter_num_min_6","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_6=='between'||input.filter_sym_6=='!between'",
+            textInput("filter_num_max_6","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_7",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_7","Filter 7",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_7","Variable",character())),
+        column(width=2, pickerInput("filter_sym_7","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_7=='='||input.filter_sym_7=='>'||input.filter_sym_7=='<'||input.filter_sym_7=='!='",
+            textInput("filter_text_7","Value","")),
+          conditionalPanel("input.filter_sym_7=='between'||input.filter_sym_7=='!between'",
+            textInput("filter_num_min_7","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_7=='between'||input.filter_sym_7=='!between'",
+            textInput("filter_num_max_7","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden(),
+    div(id = "filter_div_8",
+      fluidRow(
+        column(width=2,
+          div(style="display:inline-block;vertical-align:top;padding-top:30px;",
+            materialSwitch("filter_on_8","Filter 8",FALSE,status="primary"))),
+        column(width=2, selectInput("filter_var_8","Variable",character())),
+        column(width=2, pickerInput("filter_sym_8","Condition",c("=","!=","<",">","between","!between","remove NA"))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_8=='='||input.filter_sym_8=='>'||input.filter_sym_8=='<'||input.filter_sym_8=='!='",
+            textInput("filter_text_8","Value","")),
+          conditionalPanel("input.filter_sym_8=='between'||input.filter_sym_8=='!between'",
+            textInput("filter_num_min_8","Lower Limit",""))),
+        column(width=3,
+          conditionalPanel("input.filter_sym_8=='between'||input.filter_sym_8=='!between'",
+            textInput("filter_num_max_8","Upper Limit","")))
+      )
+    ) %>% shinyjs::hidden()
+  ) %>% shinyjs::hidden(),
+
+  # TRANSFORM panel  (server checks input$tabset1 == "Create Variable")
+  div(id = "dp_panel_create_var", class = "dp-panel",
+    div(class = "dp-panel-title", icon("plus-circle"), " Transform — Add New Column"),
+    fluidRow(
+      column(width = 12,
+        radioGroupButtons("mutate_radio_options", "Type:",
+                          choices = c("Transformation" = "Transformations",
+                                      "Conditional (if/then)" = "Conditional_mutate",
+                                      "Multi-category Recode" = "Multiple_conditions",
+                                      "Date Difference" = "Date_difference"),
+                          status = "primary")
+      )
+    ),
+    conditionalPanel("input.mutate_radio_options=='Transformations'",
+      fluidRow(
+        column(width=3,
+          pickerInput("mutate_transformation_options","Transformation",
+                      c("log(x)"="log","log(x+1)"="logp1","sqrt(x)"="sqrt","ax+b"="axpb"))),
+        conditionalPanel("input.mutate_transformation_options=='log'",
+          column(width=3, selectInput("mutate_trans_log","Column",character())),
+          column(width=3, textInput("mutate_trans_log_name","New column name","",placeholder="e.g. log_weight"))),
+        conditionalPanel("input.mutate_transformation_options=='logp1'",
+          column(width=3, selectInput("mutate_trans_logp1","Column",character())),
+          column(width=3, textInput("mutate_trans_logp1_name","New column name","",placeholder="e.g. log1p_count"))),
+        conditionalPanel("input.mutate_transformation_options=='sqrt'",
+          column(width=3, selectInput("mutate_trans_sqrt","Column",character())),
+          column(width=3, textInput("mutate_trans_sqrt_name","New column name","",placeholder="e.g. sqrt_area"))),
+        conditionalPanel("input.mutate_transformation_options=='axpb'",
+          column(width=3, selectInput("mutate_trans_axpb","Column (x)",character())),
+          column(width=3, textInput("mutate_trans_axpb_name","New column name","",placeholder="e.g. scaled_x")))
+      ),
+      conditionalPanel("input.mutate_transformation_options=='axpb'",
+        fluidRow(
+          column(width=2,offset=3, textInput("mutate_trans_axpb_a","a (multiplier)","")),
+          column(width=2, textInput("mutate_trans_axpb_b","b (offset)",""))
+        )
+      ),
+      conditionalPanel("input.mutate_transformation_options=='logp1'",
+        fluidRow(
+          column(width=3,
+            checkboxInput("logp1_custom_input","Use custom offset instead of +1",FALSE)),
+          conditionalPanel("input.logp1_custom_input",
+            column(width=3, textInput("logp1_custom_input_value","Custom offset value","")))
+        )
+      )
+    ),
+    conditionalPanel("input.mutate_radio_options=='Conditional_mutate'",
+      fluidRow(
+        column(width=3,
+          prettyCheckbox("mutate_conditMut_isChar","Condition is non-numeric",FALSE)),
+        column(width=3, selectInput("conditional_mutate_var","Column to test",character())),
+        column(width=2, pickerInput("conditional_mutate_condition","Condition",
+                                   c("="="==","!="="!=","<"="<",">"=">"))),
+        column(width=2, textInput("conditional_mutate_condition_text","Value to test against","")),
+        column(width=2, textInput("conditional_mutate_name","New column name","",placeholder="e.g. group_flag"))
+      ),
+      fluidRow(
+        column(width=3,offset=5, textInput("conditional_mutate_value_condit_true","Value if TRUE","")),
+        column(width=3, textInput("conditional_mutate_value_condit_false","Value if FALSE",""))
+      )
+    ),
+    conditionalPanel("input.mutate_radio_options=='Multiple_conditions'",
+      fluidRow(
+        column(width=4, selectInput("mutate_multicondit_select_column","Column to recode",character())),
+        column(width=3,
+          div(style="padding-top:20px;",
+            actionButton("push_options_for_multiConditions","Load Values",
+                         class="btn-primary",style="color:#fff")))
+      ),
+      hr(),
+      fluidRow(
+        column(width=4, uiOutput("multiple_outputs_select_colunms")),
+        column(width=4, uiOutput("mulitple_outputs_categorical"))
+      )
+    ),
+    conditionalPanel("input.mutate_radio_options=='Date_difference'",
+      fluidRow(
+        column(width=3, pickerInput("date1","First date column",c())),
+        column(width=3, pickerInput("date2","Second date column",c())),
+        column(width=3, textInput("date_difference_name","New column name","",placeholder="e.g. days_elapsed")),
+        column(width=3,
+          prettyRadioButtons("date_difference_units","Units",
+                             c("auto","weeks","days","hours","mins")))
+      ),
+      p(class="dp-panel-note", icon("info-circle"), " Result = First column − Second column")
+    )
+  ) %>% shinyjs::hidden(),
+
+  # EDIT panel  (server checks input$tabset1 == "Edit")
+  div(id = "dp_panel_edit", class = "dp-panel",
+    div(class = "dp-panel-title", icon("pencil"), " Edit / Convert"),
+    radioGroupButtons("edit_radio_options", "Action:",
+                      choices = c("Change a Value"="val_change","Convert Column Type"="num_2_char"),
+                      status = "primary"),
+    conditionalPanel("input.edit_radio_options=='val_change'",
+      fluidRow(
+        column(width=4, selectInput("data_edit_select_column","Column",character())),
+        column(width=3, pickerInput("data_edit_select_value","Current value to replace",character())),
+        column(width=3, textInput("data_edit_new_value","Replace with:",""))
+      )
+    ),
+    conditionalPanel("input.edit_radio_options=='num_2_char'",
+      radioButtons("edit_numChar_conversion_choice","Convert from:",
+                   c("Numeric to Character"="num2char","Character to Numeric"="char2num",
+                     "Convert to Date"="str2date")),
+      fluidRow(
+        column(width=3, selectInput("edit_data_column_to_convert_numChar","Column",character())),
+        column(width=3,
+          div(class="dp-type-display",
+            tags$label("Current type:"),
+            verbatimTextOutput("edit_typeofVar")))
+      )
+    )
+  ) %>% shinyjs::hidden(),
+
+  # SORT panel
+  div(id = "dp_panel_sort", class = "dp-panel",
+    div(class = "dp-panel-title", icon("sort"), " Sort Rows"),
+    fluidRow(
+      column(width=3,
+        radioGroupButtons("ARRANGE_NUMBER_OPTIONS","Sort by:",
+                          choices=c("One column"="One","Two columns"="Two"),
+                          justified=TRUE,
+                          checkIcon=list(yes=icon("ok",lib="glyphicon")))),
+      column(width=1,
+        div(style="padding-top:20px;",
+          materialSwitch("arrange_on_1","On",FALSE,status="primary"))),
+      column(width=3, selectInput("arrange1","First column",character())),
+      column(width=2, div(style="padding-top:20px;", checkboxInput("desc1","Descending",FALSE))),
+      div(id="sort_div",
+        column(width=1,
+          div(style="padding-top:20px;",
+            materialSwitch("arrange_on_2","On",FALSE,status="primary"))),
+        column(width=3, selectInput("arrange2","Second column",character())),
+        column(width=2, div(style="padding-top:20px;", checkboxInput("desc2","Descending",FALSE)))
+      ) %>% shinyjs::hidden()
+    )
+  ) %>% shinyjs::hidden(),
+
+  # DOWNLOAD panel
+  div(id = "dp_panel_download", class = "dp-panel",
+    div(class = "dp-panel-title", icon("download"), " Download"),
+    fluidRow(
+      column(width=4,
+        textInput("dataview_download_title","File name","",placeholder="Enter file name")),
+      column(width=2,
+        div(style="padding-top:25px;",
+          downloadBttn("downloadData","Download CSV",style="unite",
+                       color="primary",size="sm",block=FALSE,no_outline=FALSE))),
+      column(width=3,
+        div(style="padding-top:25px;",
+          checkboxInput("dataview_table_bordered","Show bordered table in preview",FALSE)))
+    )
+  ) %>% shinyjs::hidden(),
+
+  # ── Data Preview ──────────────────────────────────────────────────────────
+  div(class = "dp-preview-header",
+    div(class = "dp-preview-title", icon("table"), tags$strong(" Data Preview")),
+    radioGroupButtons("dataView_type_of_view", NULL,
+                      choices = c("Table"="DataView","Structure"="data_struc","Summary"="data_sum"),
+                      checkIcon = list(yes = icon("ok", lib = "glyphicon")))
+  ),
+  hr(style="margin-top:6px;margin-bottom:8px;"),
+  conditionalPanel("input.dataView_type_of_view=='DataView'",
+    DT::dataTableOutput("dataview_output_DT_table")),
+  conditionalPanel("input.dataView_type_of_view=='data_struc'",
+    verbatimTextOutput("dataview_output_dataTable_structure")),
+  conditionalPanel("input.dataView_type_of_view=='data_sum'",
+    div(class="dp-summary-label","Numerical Summary"),
+    DT::dataTableOutput("dataview_output_data_summary"),
+    div(class="dp-summary-label",style="margin-top:20px;","Categorical Summary"),
+    DT::dataTableOutput("dataview_output_dataTable_text"))
+
+) # end tabItem

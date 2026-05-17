@@ -108,3 +108,322 @@
 .dw-card-btn {
   min-width: 120px;
 }
+
+/* =========================================================
+   Data Processing Tab Styles
+   ========================================================= */
+
+/* Tab description text at top of each tab panel */
+.dp-tab-desc {
+  color: #666;
+  font-size: 13px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  line-height: 1.5;
+}
+
+.dp-tab-desc p {
+  margin-bottom: 4px;
+}
+
+.dp-tab-note {
+  color: #777;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------
+   Data Source tab — source toggle & panels
+   --------------------------------------------------------- */
+.dp-source-panel {
+  border: 1px solid #ddd;
+  border-left: 4px solid #337ab7;
+  border-radius: 4px;
+  padding: 16px 20px 10px 20px;
+  margin-top: 14px;
+  margin-bottom: 16px;
+  background: #fafafa;
+}
+
+.dp-source-panel-db   { border-left-color: #337ab7; }
+.dp-source-panel-file { border-left-color: #5cb85c; }
+
+.dp-source-panel-header {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.dp-source-desc {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* Column selection section */
+.dp-column-section {
+  margin-top: 8px;
+}
+
+.dp-column-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+/* ---------------------------------------------------------
+   Edit tab — column type display
+   --------------------------------------------------------- */
+.dp-type-display {
+  margin-top: 6px;
+}
+
+.dp-type-display label {
+  font-size: 12px;
+  color: #777;
+  font-weight: normal;
+  margin-bottom: 2px;
+  display: block;
+}
+
+/* ---------------------------------------------------------
+   Apply & Preview bar
+   --------------------------------------------------------- */
+.dp-apply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: #f7f9fc;
+  border: 1px solid #e3eaf2;
+  border-radius: 4px;
+}
+
+.dp-apply-hint {
+  font-size: 12px;
+  color: #777;
+  flex: 1;
+}
+
+.dp-apply-btn-wrap {
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+/* ---------------------------------------------------------
+   Data Preview section
+   --------------------------------------------------------- */
+.dp-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  margin-bottom: 4px;
+}
+
+.dp-preview-title {
+  font-size: 16px;
+  color: #444;
+}
+
+.dp-summary-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #eee;
+}
+
+/* =========================================================
+   Data Processing — Toolbar
+   ========================================================= */
+.dp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #2c3e50;
+  padding: 7px 12px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.dp-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.dp-toolbar-right {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+/* Toolbar section buttons */
+.dp-tb-btn {
+  background: transparent !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
+  color: rgba(255,255,255,0.80) !important;
+  font-size: 12px !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  line-height: 1.4 !important;
+  height: auto !important;
+}
+
+.dp-tb-btn:hover,
+.dp-tb-btn:focus {
+  background: rgba(255,255,255,0.14) !important;
+  border-color: rgba(255,255,255,0.45) !important;
+  color: #fff !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Apply button — slightly different style to stand out */
+.dp-tb-apply {
+  font-size: 12px !important;
+  padding: 4px 14px !important;
+  border-radius: 4px !important;
+  line-height: 1.4 !important;
+  height: auto !important;
+  font-weight: 600 !important;
+}
+
+/* Thin vertical separator between section buttons and download */
+.dp-toolbar-sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(255,255,255,0.2);
+  margin: 0 5px;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   Data Processing — Collapsible panels
+   ========================================================= */
+.dp-panel {
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-top: 3px solid #3498db;
+  border-radius: 0 0 4px 4px;
+  padding: 14px 16px 10px 16px;
+  margin-bottom: 8px;
+}
+
+.dp-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dp-panel-note {
+  font-size: 12px;
+  color: #777;
+  line-height: 1.5;
+  padding-top: 6px;
+}
+
+/* Advanced options — native <details> element */
+.dp-advanced-toggle {
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.dp-advanced-toggle:hover {
+  color: #337ab7;
+}
+
+.dp-advanced-body {
+  padding: 10px 0 4px 8px;
+  border-left: 2px solid #e0e0e0;
+  margin-top: 6px;
+}
+
+.dp-column-select-row {
+  margin-top: 8px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 10px;
+}
+
+/* Type display in Edit panel */
+.dp-type-display label {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 2px;
+  display: block;
+  font-weight: normal;
+}
+
+/* =========================================================
+   Data Processing — Compact DataTable
+   ========================================================= */
+#dataview_output_DT_table table.dataTable td,
+#dataview_output_DT_table table.dataTable th {
+  padding: 4px 8px !important;
+  font-size: 12px;
+}
+
+#dataview_output_DT_table table.dataTable th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #555;
+  background: #f7f8fa;
+}
+
+/* ---------------------------------------------------------
+   Database override banner (Data Source tab)
+   --------------------------------------------------------- */
+.dp-db-banner {
+  display: flex;
+  align-items: center;
+  background: #eaf4fb;
+  border: 1px solid #b8d9ef;
+  border-left: 4px solid #337ab7;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #2c5f8a;
+}
+
+/* ---------------------------------------------------------
+   Load Database tab — Send to Data Processing bar
+   --------------------------------------------------------- */
+.db-send-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f4faf4;
+  border: 1px solid #c3e6c3;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-top: 8px;
+}
+
+.db-send-info {
+  font-size: 13px;
+  color: #3d7a3d;
+  flex: 1;
+}
+
+.db-send-btn-wrap {
+  flex-shrink: 0;
+  margin-left: 16px;
+}

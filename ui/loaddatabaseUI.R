@@ -63,14 +63,34 @@ TAB_LoadDatabase <- tabItem(tabName = "TAB_LoadDatabase",
                                       ) #end column
                                     ), #end fluidRow
                             hr(style="border-color: black")
-                            #input dropdown that allows user to select which table to view in the database    
+                            #input dropdown that allows user to select which table to view in the database
                             ,selectInput(inputId="database_select_tables",
-                                         label="Select Database Table to View", 
+                                         label="Select Database Table to View",
                                          choices=character()),
                             fluidRow(
                               column(width=12,
                                      shinycssloaders::withSpinner( rHandsontableOutput("load_db_rhandsometable"))
                                 ) #end column
-                            ) # end fluidRow
-                    
+                            ), # end fluidRow
+
+                            hr(style="border-color: black"),
+                            fluidRow(
+                              column(width = 12,
+                                div(class = "db-send-bar",
+                                  div(class = "db-send-info",
+                                    icon("info-circle"),
+                                    " Select a table above, then send it to the Data Processing tab to filter, transform, and analyze it."
+                                  ),
+                                  div(class = "db-send-btn-wrap",
+                                    actionButton(
+                                      inputId = "load_db_send_to_processing",
+                                      label   = tagList(icon("arrow-right"), " Send to Data Processing"),
+                                      class   = "btn btn-success",
+                                      style   = "color: #fff;"
+                                    )
+                                  )
+                                )
+                              )
+                            ) # end send bar row
+
 ) # end tabItem

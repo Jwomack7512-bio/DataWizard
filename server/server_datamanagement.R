@@ -9,6 +9,32 @@
 #__________________________________________________________________________________________________________
 #__________________________________________________________________________________________________________
 
+# ── Toolbar panel toggle logic ────────────────────────────────────────────
+# Each button shows its panel, hides all others, and syncs input$tabset1
+# so the server's Edit / Create Variable detection continues to work.
+all_dp_panels <- c("dp_panel_data_source","dp_panel_filter","dp_panel_create_var",
+                   "dp_panel_edit","dp_panel_sort","dp_panel_download")
+
+open_dp_panel <- function(panel_id, tabset_value) {
+  for (p in all_dp_panels) shinyjs::hide(p)
+  shinyjs::show(panel_id)
+  updateSelectInput(session, "tabset1", selected = tabset_value)
+}
+
+observeEvent(input$tb_data_source, open_dp_panel("dp_panel_data_source", "Data Source"),
+             ignoreInit = TRUE)
+observeEvent(input$tb_filter,      open_dp_panel("dp_panel_filter",      "Filter"),
+             ignoreInit = TRUE)
+observeEvent(input$tb_create_var,  open_dp_panel("dp_panel_create_var",  "Create Variable"),
+             ignoreInit = TRUE)
+observeEvent(input$tb_edit,        open_dp_panel("dp_panel_edit",        "Edit"),
+             ignoreInit = TRUE)
+observeEvent(input$tb_sort,        open_dp_panel("dp_panel_sort",        "Sort"),
+             ignoreInit = TRUE)
+observeEvent(input$tb_download,    open_dp_panel("dp_panel_download",    "Download"),
+             ignoreInit = TRUE)
+# ─────────────────────────────────────────────────────────────────────────
+
 #Shows filters in a reactive way using shinyjs depending on the selection of the filter number scrollbar
 observeEvent(input$FILTER_NUMBER_OPTIONS, {
   if(input$FILTER_NUMBER_OPTIONS=="8")
@@ -189,6 +215,40 @@ observeEvent(input$main_column_select, {
 
 #Setting a reactive value for data
 v = reactiveValues(df_final = NULL)
+
+# ── Database source banner ──────────────────────────────────────────────────
+# Shown at the top of the Data Source tab when a table was sent from the
+# Load Database tab. Hidden when the user uploads a file or clears manually.
+output$dp_db_source_banner <- renderUI({
+  req(!is.null(rv$db_sent_df))
+  div(class = "dp-db-banner",
+    icon("database"),
+    HTML(paste0(" Using database table: <strong>", rv$db_sent_name, "</strong>")),
+    actionButton(
+      inputId = "dp_clear_db_source",
+      label   = "Switch to File Upload",
+      class   = "btn btn-xs btn-default",
+      style   = "margin-left: 12px;"
+    )
+  )
+})
+
+# Clear db override when user explicitly switches back to file upload
+observeEvent(input$dp_clear_db_source, {
+  rv$db_sent_df   <- NULL
+  rv$db_sent_name <- NULL
+  rv$mutate_flag  <- FALSE
+  v$df_final      <- NULL
+})
+
+# Clear db override when a new file is uploaded (file takes priority)
+observeEvent(input$datatable_in, {
+  rv$db_sent_df   <- NULL
+  rv$db_sent_name <- NULL
+  rv$mutate_flag  <- FALSE
+  v$df_final      <- NULL
+})
+# ───────────────────────────────────────────────────────────────────────────
 
 observeEvent(input$datamanagement_sendQuery, {
   updatePickerInput(session,

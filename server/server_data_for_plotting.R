@@ -77,6 +77,10 @@ observeEvent(input$JoinMulti_Send_Query, {
 
 df_join <- reactive({
 
+  # If a table was explicitly sent from the Load Database tab, use it directly.
+  # This bypasses both the file upload path and the db_or_dt toggle.
+  if (!is.null(rv$db_sent_df)) return(rv$db_sent_df)
+
   if(input$db_or_dt == "Load Data Table")
   {
     req(input$datatable_in)

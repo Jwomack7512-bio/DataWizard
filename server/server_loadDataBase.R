@@ -73,3 +73,26 @@ output$load_db_rhandsometable <- renderRHandsontable({
                 readOnly=TRUE,
                 contextMenu = FALSE)
 })
+
+# Send the selected table to the Data Processing tab
+observeEvent(input$load_db_send_to_processing, {
+  req(input$database_select_tables)
+
+  full_table <- dbGetQuery(my_db(), sprintf("SELECT * FROM %s", input$database_select_tables))
+
+  rv$db_sent_df   <- full_table
+  rv$db_sent_name <- input$database_select_tables
+
+  # Reset processing state so the new table starts fresh
+  rv$mutate_flag <- FALSE
+  v$df_final     <- NULL
+
+  # Pre-populate the column picker with all columns selected
+  updatePickerInput(session,
+                    "main_column_select",
+                    choices  = colnames(full_table),
+                    selected = colnames(full_table))
+
+  # Navigate to Data Processing tab
+  updateTabItems(session, "sidebarMenu", selected = "TAB_DATAVIEW")
+})

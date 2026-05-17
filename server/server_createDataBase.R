@@ -82,9 +82,13 @@ output$files = renderPrint({
   input$mydata
 })
 
-rv <- reactiveValues(createDb_pressed_last = FALSE, #is used to tell user which db to load.  created vs load db
-                     mutate_flag = FALSE,
-                     single_upload_table_name_changed = FALSE)
+rv <- reactiveValues(
+  createDb_pressed_last          = FALSE,  # tracks which db path was last used
+  mutate_flag                    = FALSE,
+  single_upload_table_name_changed = FALSE,
+  db_sent_df                     = NULL,   # full table sent from Load Database tab
+  db_sent_name                   = NULL    # table name, shown in Data Processing banner
+)
 
 
 #adds choosen directory to var
