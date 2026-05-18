@@ -1,180 +1,134 @@
 #__________________________________________________________________________________________________________
-#__________________________________________________________________________________________________________
-#__________________________________________________________________________________________________________
-#__________________________________________________________________________________________________________
-
-# CHISQUARED SERVER
+# CHI-SQUARED SERVER
 # CHISQ000
-
-#__________________________________________________________________________________________________________
-#__________________________________________________________________________________________________________
-#__________________________________________________________________________________________________________
 #__________________________________________________________________________________________________________
 
-#adds values to chi squared input 1 for whateverhappens in the data management tab
-#the user should select a row of categorical variables with 2 var in it
+# Update variable picker choices from the column select
 observeEvent(input$main_column_select, {
-  updateSelectInput(session,
-                    "chisquared_input1",
-                    choices = input$main_column_select)
+  updateSelectInput(session, "chisquared_input1", choices = input$main_column_select)
+  updateSelectInput(session, "chisquared_input2", choices = input$main_column_select)
 })
 
-#adds values to chidquared input 2 for whateverhappens in the data management tab
-#Same as the previous 2 different categorical variables
-observeEvent(input$main_column_select, {
-  updateSelectInput(session,
-                    "chisquared_input2",
-                    choices = input$main_column_select)
-})
-
-#creates a reactive data frame from the two selected columns of the data which will be used
+# Build a 2-D contingency table from the two selected columns
 cs_data <- reactive({
-  
-  if(input$cs_load_options=='cs_col_data'){
-    dat <- data.frame(df_to_use()[[input$chisquared_input1]],
-                      df_to_use()[[input$chisquared_input2]])
-    colnames(dat) <- c(input$chisquared_input1, input$chisquared_input2)
-    table(dat)}
-  else if(input$cs_load_options=="cs_table_data"){
-    dat <- read.csv(input$cs_table_data$datapath,
-                    header=TRUE,
-                    row.names=1)
-  }
+  df <- df_to_use()
+  v1 <- input$chisquared_input1
+  v2 <- input$chisquared_input2
+  req(df, v1, v2)
+  if (!all(c(v1, v2) %in% names(df))) return(NULL)
+  dat <- data.frame(df[[v1]], df[[v2]])
+  colnames(dat) <- c(v1, v2)
+  table(dat)
 })
 
-#output contingency table
-output$cs_contingency_table= renderPrint({
-  if(input$cs_load_options=='cs_col_data'){
-    #adds sums to the table completing the contingency table
-    tabled_dat <- addmargins(cs_data())
-    print(tabled_dat)}
-  else if(input$cs_load_options=="cs_table_data"){
-    print(addmargins(as.matrix(cs_data())))
-  }
-  
-  
+# Contingency table with margin sums
+output$cs_contingency_table <- renderPrint({
+  tab <- cs_data()
+  if (is.null(tab)) { cat("Select two categorical variables.\n"); return() }
+  print(addmargins(tab))
 })
 
-#outputs a proportion table
-output$cs_prop_table = renderPrint({
-  if(input$cs_load_options=='cs_col_data'){
-    #turns data into table form of counts. (2x2)
-    prop_tabled_dat <- prop.table(cs_data(),1)
-    #adds sums to the table completing the contingency table
-    #prop_tabled_dat <- addmargins(prop_tabled_dat)
-    print(round(prop_tabled_dat,3))
-  }
-  else if(input$cs_load_options=="cs_table_data"){
-    print(round(prop.table(as.matrix(cs_data()),1),3))
-  }
-  
+# Row proportions
+output$cs_prop_table <- renderPrint({
+  tab <- cs_data()
+  if (is.null(tab)) { cat("Select two categorical variables.\n"); return() }
+  print(round(prop.table(tab, 1), 3))
 })
 
-#output of chisquared results
+# Test results (chisq.test or fisher.test)
 output$cs_results <- renderPrint({
-  user_data <- cs_data()
+  tab <- cs_data()
+  if (is.null(tab)) { cat("Select two categorical variables.\n"); return() }
   if (isTRUE(input$cs_use_fisher)) {
-    print(fisher.test(user_data))
-  } else if (input$cs_yates_correction_box) {
-    print(chisq.test(user_data, correct = TRUE))
+    print(tryCatch(fisher.test(tab),
+                   error = function(e) {
+                     cat("Fisher's exact test failed:", conditionMessage(e), "\n")
+                     cat("Falling back to chi-squared test.\n")
+                     chisq.test(tab, correct = isTRUE(input$cs_yates_correction_box))
+                   }))
   } else {
-    print(chisq.test(user_data, correct = FALSE))
+    print(chisq.test(tab, correct = isTRUE(input$cs_yates_correction_box)))
   }
 })
 
-#output plots (mosiac)
+# Mosaic plot
 output$cs_mosiac_plot <- renderPlot({
-  #create table data
-  if(input$cs_load_options=='cs_col_data'){
-    tabled_dat <- cs_data()
-  }
-  else if(input$cs_load_options=="cs_table_data"){tabled_dat = as.matrix(cs_data())}
-  
-  #create mosaic plot
-  mosaic(tabled_dat, gp=shading_max, main="Mosaic Plot")
-  #mosaicplot(tabled_dat, shade=TRUE)
+  tab <- cs_data(); req(tab)
+  mosaic(tab, gp = shading_max, main = "Mosaic Plot")
 })
 
-#plot stacked barplot of data
+# Stacked bar plot (horizontal proportions)
 output$cs_barplot <- renderPlot({
-  
-  x <- cs_data()
-  
-  levI <- nrow(x)
-  levJ <- ncol(x)
+  x <- cs_data(); req(x)
+
+  levI <- nrow(x); levJ <- ncol(x)
   dosu <- as.vector(t(x))
-  
-  gokei <- c()
+
   bunbo <- c()
-  for(i in 1:levI)
-  {
+  for (i in 1:levI) {
     ds <- c()
-    for(j in 1:levJ)
-    {
-      ds <- c(ds, dosu[(i-1)*levJ+j])
-    }
-    gokei <- c(gokei, sum(ds))
+    for (j in 1:levJ) ds <- c(ds, dosu[(i - 1) * levJ + j])
     bunbo <- c(bunbo, rep(sum(ds), levJ))
   }
-  hyohir <- dosu/bunbo
-  
+  hyohir <- dosu / bunbo
+
   zuhir <- c()
-  for(i in levI:1)
-  {
-    for(j in 1:levJ)
-    {
-      zuhir <- c(zuhir, hyohir[(i-1)*levJ+j] )
+  for (i in levI:1) {
+    for (j in 1:levJ) {
+      zuhir <- c(zuhir, hyohir[(i - 1) * levJ + j])
     }
   }
-  
-  zubar <- matrix(c(zuhir), nc=levJ, by=1)
+
+  zubar <- matrix(c(zuhir), nc = levJ, byrow = TRUE)
   rownames(zubar) <- rev(rownames(x))
   colnames(zubar) <- colnames(x)
-  #zubar <- zubar[nrow(zubar):1,]
-  
-  par(mar=c(5,6,2,4))
-  barplot(t(zubar), hor=1, las=1, xlab="Percentage", col=gray.colors(ncol(x)))
-  legend("bottomright", legend=colnames(zubar), fill=gray.colors(ncol(x)))
+
+  par(mar = c(5, 6, 2, 4))
+  barplot(t(zubar), horiz = TRUE, las = 1, xlab = "Proportion",
+          col = gray.colors(ncol(x)))
+  legend("bottomright", legend = colnames(zubar), fill = gray.colors(ncol(x)))
 })
 
-
-#this plots the chi squared distribution and fill
+# χ² distribution plot with rejection region and test statistic
 output$cs_chi_stat <- renderPlot({
-  
-  user_data <- cs_data()
-  
-  if(input$cs_yates_correction_box){cs <- chisq.test(user_data, correct=TRUE)}
-  else{ cs <- chisq.test(user_data, correct=FALSE)}
-  
-  alpha = 0.05
-  dof = as.numeric(cs$parameter) #degree of freedom
-  #dof = 6
-  #this function provides the shading for the graph
+  tab <- cs_data(); req(tab)
+  cs  <- chisq.test(tab, correct = isTRUE(input$cs_yates_correction_box))
+
+  alpha <- 0.05
+  dof   <- as.numeric(cs$parameter)
+
   funcShaded <- function(x) {
     y <- dchisq(x, df = dof)
     y[x < qchisq(alpha, df = dof, lower.tail = FALSE)] <- NA
-    return(y)
+    y
   }
-  
-  p <- ggplot(data.frame(x = c(0, qchisq(0.999, df = dof, lower.tail = TRUE))), aes(x = x)) +
+
+  ggplot(data.frame(x = c(0, qchisq(0.999, df = dof, lower.tail = TRUE))), aes(x = x)) +
     stat_function(fun = dchisq, args = list(df = dof)) +
-    stat_function(fun = funcShaded, geom = "area", alpha = 0.8) +
+    stat_function(fun = funcShaded, geom = "area", alpha = 0.8, fill = "tomato") +
     theme_minimal() +
     geom_vline(xintercept = cs$statistic, color = "steelblue") +
-    geom_text(aes(x = cs$statistic, label = paste0("Test statistic = ", round(cs$statistic, 3)), y = 0.025), colour = "steelblue", angle = 90, vjust = 1.3, text = element_text(size = 11)) +
+    geom_text(aes(x = cs$statistic, y = 0.025,
+                  label = paste0("Test statistic = ", round(cs$statistic, 3))),
+              colour = "steelblue", angle = 90, vjust = 1.3) +
     ggtitle(paste0("Chi-square distribution (df = ", dof, ")")) +
     theme(plot.title = element_text(face = "bold", hjust = 0.5)) +
-    ylab("Density") +
-    xlab("x")
-  p
+    labs(x = "x", y = "Density")
 })
 
+# Effect size — Cramér's V
 output$cs_effect_size <- renderPrint({
-  cramers_v(cs_data())
+  tab <- cs_data()
+  if (is.null(tab)) { cat("Select two categorical variables.\n"); return() }
+  tryCatch(print(cramers_v(tab)),
+           error = function(e) cat("Could not compute Cramér's V:", conditionMessage(e), "\n"))
 })
 
+# Expected cell frequencies (assumption check)
 output$cs_expected_cells <- renderPrint({
-  cs <- chisq.test(cs_data(), correct = FALSE)
+  tab <- cs_data()
+  if (is.null(tab)) { cat("Select two categorical variables.\n"); return() }
+  cs  <- chisq.test(tab, correct = FALSE)
   expected <- cs$expected
   cat("Expected cell frequencies:\n")
   print(round(expected, 2))

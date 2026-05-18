@@ -6,7 +6,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
+BOXPLOT_CONTENT <- tagList(
 
   # Hidden backward-compat inputs
   shinyjs::hidden(
@@ -41,7 +41,9 @@ SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
         ),
         downloadBttn("downloadBoxplot", label = "Download",
                      style = "unite", color = "primary", size = "sm")
-      )
+      ),
+      actionButton("boxplot_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn")
     )
   ),
 
@@ -240,4 +242,5 @@ SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT",
     jqui_resizable(plotOutput(outputId = "BoxPlot"))
   )
 
-) # end tabItem
+) # end BOXPLOT_CONTENT
+SUBTAB_BOXPLOT <- tabItem(tabName = "TAB_BOXPLOT", BOXPLOT_CONTENT)

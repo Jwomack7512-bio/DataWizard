@@ -6,7 +6,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM",
+HISTOGRAM_CONTENT <- tagList(
 
   # Hidden backward-compat inputs
   shinyjs::hidden(
@@ -28,6 +28,8 @@ SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM",
     ),
     div(class = "dp-toolbar-sep"),
     div(class = "dp-toolbar-right",
+      actionButton("histogram_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn"),
       dropdownButton(
         size = "xs", circle = FALSE, status = "default",
         icon = icon("download"), label = "Export", right = TRUE,
@@ -257,4 +259,5 @@ SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM",
     jqui_resizable(plotOutput(outputId = "HistogramPlot"))
   )
 
-) # end tabItem
+) # end HISTOGRAM_CONTENT
+SUBTAB_HISTOGRAM <- tabItem(tabName = "TAB_HISTOGRAM", HISTOGRAM_CONTENT)

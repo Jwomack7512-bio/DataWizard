@@ -6,7 +6,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
+VIOLIN_CONTENT <- tagList(
 
   # Hidden backward-compat inputs
   shinyjs::hidden(
@@ -41,7 +41,9 @@ SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
         ),
         downloadBttn("downloadViolin", label = "Download",
                      style = "unite", color = "primary", size = "sm")
-      )
+      ),
+      actionButton("violin_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn")
     )
   ),
 
@@ -239,4 +241,5 @@ SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN",
     jqui_resizable(plotOutput(outputId = "ViolinPlot"))
   )
 
-) # end tabItem
+) # end VIOLIN_CONTENT
+SUBTAB_VIOLIN <- tabItem(tabName = "TAB_VIOLIN", VIOLIN_CONTENT)

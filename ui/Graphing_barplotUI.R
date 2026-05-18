@@ -6,7 +6,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
+BARPLOT_CONTENT <- tagList(
 
   # Hidden backward-compat inputs
   shinyjs::hidden(
@@ -41,7 +41,9 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
         ),
         downloadBttn("downloadBarplot", label = "Download",
                      style = "unite", color = "primary", size = "sm")
-      )
+      ),
+      actionButton("barplot_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn")
     )
   ),
 
@@ -275,4 +277,5 @@ SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT",
     jqui_resizable(plotOutput(outputId = "BarPlot"))
   )
 
-) # end tabItem
+) # end BARPLOT_CONTENT
+SUBTAB_BARPLOT <- tabItem(tabName = "TAB_BARPLOT", BARPLOT_CONTENT)

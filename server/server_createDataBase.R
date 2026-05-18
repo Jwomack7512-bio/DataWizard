@@ -94,7 +94,30 @@ rv <- reactiveValues(
   active_boxplot_panel             = NULL,
   active_violin_panel              = NULL,
   active_line_panel                = NULL,
-  active_bar_panel                 = NULL
+  active_bar_panel                 = NULL,
+  # Gallery + session
+  gallery                          = list(), # list of gallery_entry objects
+  gallery_active_id                = NULL,
+  pending_session_path             = NULL,
+  pending_scatter_strata_restore   = NULL,
+  pending_boxplot_strata_restore   = NULL,
+  pending_violin_strata_restore    = NULL,
+  pending_histogram_strata_restore = NULL,
+  pending_bar_strata_restore       = NULL,
+  # Statistical Testing hub — pipeline + per-test panel toggles
+  analyses                         = list(), # ordered list of pipeline entries
+  pipeline_run_counter             = 0L,     # incremented by Run All to force re-render
+  active_ttest_panel               = NULL,
+  active_chisq_panel               = NULL,
+  active_wilcox_panel              = NULL,
+  active_kruskal_panel             = NULL,
+  active_anova_panel               = NULL,
+  active_anova2_panel              = NULL,
+  active_corr_panel                = NULL,
+  active_variance_panel            = NULL,
+  active_descriptive_panel         = NULL,
+  anova_interaction_terms          = character(0), # replaces global values_to_multiply_anova
+  anova2_interaction_terms         = character(0)
 )
 
 

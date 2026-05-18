@@ -1,102 +1,138 @@
-#This tab corresponds to the "Tableone" Tab of the App
+#This tab corresponds to the "Descriptive Statistics" pill in the Statistical Testing hub
 #-------------------------------------------------------------------------
 #  Justin Womack
 #  August 14, 2020
-#  Last Update: August 15, 2020
+#  Last Update: May 17, 2026
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_TABLEONE <- tabItem(tabName = "TAB_TABLEONE", 
-                           box(title="Statisitcal Summary of Table", status="primary", solidHeader=TRUE, collapsible=TRUE, width=NULL,
-                               #radio buttons allowing user to select which table one ouput they want
-                               fluidRow(
-                                 column(width = 5,
-                                        radioGroupButtons(inputId="TABLEONE_SUMMARY_OPTIONS", 
-                                                          label="Type of Summary", 
-                                                          choices=c("mean/sd", "summary"), 
-                                                          justified=T)),
-                                 column(width=1),
-                                 column(width=5,
-                                        radioGroupButtons(inputId="TABLEONE_ACTIVATE_SUBCLASSES", 
-                                                          label="View", 
-                                                          choices=c('All', "Categorical Variables", "Continuous Variables"), 
-                                                          justified = TRUE, 
-                                                          checkIcon = list(yes = icon("ok", lib = "glyphicon")))
-                                 )#end Column
-                               ),#end fluidRow
-                               fluidRow(
-                                 column(width=7,
-                                        div(style = "display: inline-block;"),
-                                        #dropdown allowing user to choose categorical variables for tableone output
-                                        pickerInput(inputId="TABLEONE_CHOOSE_CATEGORICAL", 
-                                                    label="Select Categorical Variables", 
-                                                    choices=character(), 
-                                                    options=list('actions-box'=TRUE),
-                                                    multiple=TRUE))
-                               ), #end fluidRow
-                               fluidRow(
-                                 column(width=2,
-                                        div(style = "display: inline-block;"), #center checkbox
-                                        #checkbox to turn on the categorical separation of variables (maybe not needed. Not exactly sure)
-                                        materialSwitch(inputId="TABLEONE_ACTIVATE_STRATA", 
-                                                       label="Activate Strata", 
-                                                       value=FALSE,
-                                                       status="primary",
-                                                       right=FALSE)),
-                                 column(width=5,
-                                        div(style = "display: inline-block;"),
-                                        #dropdown allowing user to choose categorical variables for tableone output
-                                        pickerInput(inputId="TABLEONE_CHOOSE_STRATA", 
-                                                    label=NULL, 
-                                                    choices=character(),
-                                                    options=list(title="Select Strata Variable")))
-                               ), #end fluidRow
-                               fluidRow(
-                                 column(width=7,
-                                        div(style = "display: inline-block;"),
-                                        #attaches a tip to this variable on how to use it properly
-                                        bs_embed_tooltip(
-                                          #creates select inputs for user to choose variables that would follow median instead of mean
-                                          pickerInput(inputId="TABLEONE_CHOOSE_NONNORMAL", 
-                                                      label="Select NonNormal Variables", 
-                                                      choices=character(), 
-                                                      options=list('actions-box'=TRUE),
-                                                      multiple=TRUE),
-                                          title="Select continuous variables here that you would wish to rather undergo median instead of mean. Useful for highly skewed data",
-                                          placement="right"))
-                               )#end FluidRow
-                               
-                               
-                               # downloadBttn(outputId="TABLEONE_DOWNLOAD_DATA",
-                               #              label="Download", 
-                               #              style="unite", 
-                               #              color="primary", 
-                               #              size="sm", 
-                               #              block=F, 
-                               #              no_outline=F)
-                           )#end box
-                           ,checkboxInput(inputId="tableone_view_tables" 
-                                          ,label = "View Summary Tables"
-                                          ,value = FALSE)
-                           ,conditionalPanel(condition = "input.tableone_view_tables"
-                                                         ,h3("Continous Variables", align = "center")
-                                                         ,DT::dataTableOutput("tableone_data_output_continous")
-                                                         #,tableOutput("tableone_data_output_continous")
-                                                         ,hr()
-                                                         ,h3("Categorical Variables", align = "center")
-                                                         ,DT::dataTableOutput("tableone_data_output_categorical")
-                           )
+DESCRIPTIVE_CONTENT <- tagList(
 
-                           ,conditionalPanel(condition = "!input.tableone_view_tables"
-                                             ,verbatimTextOutput('tableone_summary_output', placeholder=TRUE)
-                                             )
+  # ── Toolbar ──────────────────────────────────────────────────────────────
+  div(class = "dp-toolbar",
+    div(class = "dp-toolbar-left",
+      tags$strong(style = "color:#fff;", icon("table"), " Descriptive Statistics"),
+      tags$span(style = "color:rgba(255,255,255,0.65); margin-left:10px; font-size:11px;",
+                "Summary table with optional group comparison (TableOne)")
+    ),
+    div(class = "dp-toolbar-right",
+      actionButton("descriptive_save_to_pipeline", "Add to Pipeline",
+                   icon = icon("plus"), class = "dp-tb-btn")
+    )
+  ),
 
+  # Hidden backward-compat inputs (kept so older pipeline-saved sessions still load)
+  shinyjs::hidden(
+    div(id = "tableone_hidden_compat",
+      selectInput("TABLEONE_SUMMARY_OPTIONS", NULL,
+                  choices = c("mean/sd", "summary"), selected = "mean/sd"),
+      materialSwitch("TABLEONE_ACTIVATE_STRATA", NULL, value = FALSE)
+    )
+  ),
 
-                           # radioGroupButtons(inputId="TABLEONE_TABLE_OPTIONS", label="Select Table Type", choices=c('text', 'table1', "table2"), justified=T),
-                           # conditionalPanel(condition="input.TABLEONE_TABLE_OPTIONS=='text'",
-                           #                  verbatimTextOutput('tableone_summary_output', placeholder=TRUE)),
-                           # conditionalPanel(condition="input.TABLEONE_TABLE_OPTIONS=='table1'",
-                           #                  rHandsontableOutput("tableone_sumamry_rhandsomeTable"))
-                           
-                           
-) # end tabItem
+  # ── Intro banner ─────────────────────────────────────────────────────────
+  div(class = "stat-intro-banner",
+    icon("circle-info"),
+    span("Generate a summary of your dataset — counts, means, and proportions, optionally split by a grouping variable. This is what's commonly called a ", tags$em("\"Table 1\""), " in publications.")
+  ),
+
+  # ── Configure panel ──────────────────────────────────────────────────────
+  div(class = "dp-panel",
+    div(class = "dp-panel-title", icon("sliders"), " Configure summary"),
+
+    fluidRow(
+      column(width = 6,
+        pickerInput("TABLEONE_VARS",
+                    "Variables to include",
+                    choices  = character(),
+                    multiple = TRUE,
+                    options  = list(`actions-box` = TRUE,
+                                    `selected-text-format` = "count > 3",
+                                    `live-search` = TRUE)),
+        tags$small(class = "input-help",
+          "Columns to summarise. Numeric columns are shown as ",
+          tags$em("mean (SD)"), "; text/factor columns as ", tags$em("n (%)"), ".")
+      ),
+      column(width = 6,
+        pickerInput("TABLEONE_CHOOSE_STRATA",
+                    "Group by (optional)",
+                    choices  = c("(none)"),
+                    selected = "(none)",
+                    options  = list(`live-search` = TRUE)),
+        tags$small(class = "input-help",
+          "Pick a categorical column to split the table into side-by-side groups (e.g. compare ", tags$em("male"), " vs ", tags$em("female"), "). Leave as ", tags$em("(none)"), " for a single column.")
+      )
+    ),
+
+    tags$details(
+      tags$summary(class = "dp-advanced-toggle",
+                   icon("gear"), " Advanced — fix variable types"),
+      div(class = "dp-advanced-body",
+        fluidRow(
+          column(width = 6,
+            pickerInput("TABLEONE_CHOOSE_CATEGORICAL",
+                        "Treat as categorical",
+                        choices  = character(),
+                        multiple = TRUE,
+                        options  = list(`actions-box` = TRUE, `live-search` = TRUE)),
+            tags$small(class = "input-help",
+              tags$b("Use this when:"), " a numeric column actually represents categories — e.g. ",
+              tags$code("0/1"), " for ", tags$em("No/Yes"), " or integer codes for diagnoses. Listed columns will be summarised as counts and percentages instead of mean (SD).")
+          ),
+          column(width = 6,
+            pickerInput("TABLEONE_CHOOSE_NONNORMAL",
+                        "Show as median [IQR]",
+                        choices  = character(),
+                        multiple = TRUE,
+                        options  = list(`actions-box` = TRUE, `live-search` = TRUE)),
+            tags$small(class = "input-help",
+              tags$b("Use this when:"), " a continuous variable is ", tags$em("skewed"),
+              " (long-tailed, e.g. income, hospital length-of-stay). Listed columns are reported as ",
+              tags$em("median [Q1, Q3]"), " instead of ", tags$em("mean (SD)"), ".")
+          )
+        )
+      )
+    )
+  ),
+
+  # ── Output controls ──────────────────────────────────────────────────────
+  div(class = "dp-toolbar dp-toolbar-light",
+    div(class = "dp-toolbar-left",
+      radioGroupButtons("TABLEONE_ACTIVATE_SUBCLASSES",
+                        label   = NULL,
+                        choices = c("All variables" = "All",
+                                    "Continuous"    = "Continuous Variables",
+                                    "Categorical"   = "Categorical Variables"),
+                        selected = "All",
+                        status   = "primary",
+                        size     = "sm")
+    ),
+    div(class = "dp-toolbar-right",
+      tags$span(class = "toolbar-light-label", "View:"),
+      radioGroupButtons("tableone_view_mode",
+                        label   = NULL,
+                        choices = c("Formatted" = "formatted",
+                                    "Raw text"  = "raw"),
+                        selected = "formatted",
+                        status   = "default",
+                        size     = "sm")
+    )
+  ),
+
+  # ── Output card ──────────────────────────────────────────────────────────
+  div(class = "stat-result-card stat-result-card-flush",
+    # Default to formatted when the radio hasn't initialised yet
+    conditionalPanel(condition = "input.tableone_view_mode != 'raw'",
+      shinycssloaders::withSpinner(
+        DT::dataTableOutput("tableone_dt"),
+        type = 6, color = "#3498db", size = 0.6
+      )
+    ),
+    conditionalPanel(condition = "input.tableone_view_mode == 'raw'",
+      tags$pre(class = "stat-result-output",
+               verbatimTextOutput("tableone_summary_output", placeholder = TRUE))
+    )
+  )
+)
+
+SUBTAB_TABLEONE <- tabItem(tabName = "TAB_TABLEONE", DESCRIPTIVE_CONTENT)

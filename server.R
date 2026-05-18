@@ -13,7 +13,7 @@
 join_select_values <- vector()
 values_to_multiply <- vector()
 values_to_multiply_LogReg <- vector()
-values_to_multiply_anova <- vector()
+# values_to_multiply_anova removed — replaced by rv$anova_interaction_terms (see server_createDataBase.R)
 values_to_multiply_COX <- vector()
 
 source('server/join_functions.R')
@@ -43,19 +43,27 @@ server <- shinyServer(function(input, output, session){
   source(file.path("server", "server_graphing_histogram.R"), local = TRUE)$value
   source(file.path("server", "server_graphing_lineplot.R"), local = TRUE)$value
   source(file.path("server", "server_graphing_barplot.R"), local = TRUE)$value
-  
+
+  source(file.path("server", "server_gallery.R"),  local = TRUE)$value
+  source(file.path("server", "server_session.R"),  local = TRUE)$value
+
   source(file.path("server", "server_tableOne.R"), local = TRUE)$value
   #source(file.path("server", "server_descriptiveStats.R"), local = TRUE)$value
   
-  #TABITEM: Univaraite Statistics
-  source(file.path("server", "server_uniVarStat_ttest.R"), local = TRUE)$value
+  #TABITEM: Statistical Testing hub
+  source(file.path("server", "server_uniVarStat_ttest.R"),      local = TRUE)$value
   source(file.path("server", "server_uniVarStat_chisquared.R"), local = TRUE)$value
-  source(file.path("server", "server_uniVarStat_wilcox.R"), local = TRUE)$value
-  
-  #TABITEM: MultiVaraite Statistics
-  source(file.path("server", "server_multiVarStat_MLR.R"), local = TRUE)$value
+  source(file.path("server", "server_uniVarStat_wilcox.R"),     local = TRUE)$value
+  source(file.path("server", "server_multiVarStat_anova.R"),    local = TRUE)$value
+  source(file.path("server", "server_stat_kruskal.R"),          local = TRUE)$value
+  source(file.path("server", "server_stat_twoway_anova.R"),     local = TRUE)$value
+  source(file.path("server", "server_stat_correlation.R"),      local = TRUE)$value
+  source(file.path("server", "server_stat_variance.R"),         local = TRUE)$value
+  source(file.path("server", "server_stat_pipeline.R"),         local = TRUE)$value
+
+  #TABITEM: Fit Models
+  source(file.path("server", "server_multiVarStat_MLR.R"),    local = TRUE)$value
   source(file.path("server", "server_multiVarStat_LogReg.R"), local = TRUE)$value
-  source(file.path("server", "server_multiVarStat_anova.R"), local = TRUE)$value
   
   #TABITEM: Survival
   source(file.path("server", "server_survival_KM.R"), local = TRUE)$value

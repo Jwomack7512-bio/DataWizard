@@ -1,276 +1,194 @@
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-#
-# # ANOVA000 - Anova Tab
-#
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-# #__________________________________________________________________________________________________________
-#
-#updates initial var tab
+#__________________________________________________________________________________________________________
+# ANOVA SERVER
+# ANOVA000
+#__________________________________________________________________________________________________________
+
+# Initial outcome picker populates from column select
 observeEvent(input$main_column_select, {
-  updatePickerInput(session,
-                    "anova_Select_D",
-                    choices = input$main_column_select)
+  updatePickerInput(session, "anova_Select_D", choices = input$main_column_select)
 })
 
-#updates multi var select in MLR
+# When outcome changes, refresh predictor multi-picker (exclude outcome)
 observeEvent(input$anova_Select_D, {
-  updatePickerInput(session,
-                    "anova_Select_multVars",
-                    #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$main_column_select[!(input$main_column_select %in% input$anova_Select_D)])
+  updatePickerInput(session, "anova_Select_multVars",
+                    choices = input$main_column_select[
+                      !(input$main_column_select %in% input$anova_Select_D)
+                    ])
 })
 
+# When predictors change, interaction pickers and categorical picker follow
 observeEvent(input$anova_Select_multVars, {
-  
-  updatePickerInput(session,
-                    "anova_joinVar1",
-                    #removes choice in MLR_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$anova_Select_multVars)
+  updatePickerInput(session, "anova_joinVar1",                choices = input$anova_Select_multVars)
+  updatePickerInput(session, "anova_joinVar2",                choices = input$anova_Select_multVars)
+  updatePickerInput(session, "anova_Select_CategoricalVar",   choices = input$anova_Select_multVars)
+  updateMultiInput (session, "anova_multiInput_finalVars",
+                    choices = my_anova_choices(), selected = NULL)
 })
 
+# When categorical selection changes, rebuild interaction pickers
+# (as.factor() wraps replace bare names)
 observeEvent(input$anova_Select_CategoricalVar, {
-  original_choices = input$anova_Select_multVars #original selected terms (these terms get fed into factor and multiply as well)
-  factor_choices = vector() #initialize vector
-  for(i in seq(length(input$anova_Select_CategoricalVar))){ #for loop to add as.factor to each cat var
-    factor_choices = c(factor_choices, paste("as.factor(",input$anova_Select_CategoricalVar[i], ")", sep=""))
-  }
-  
-  new_choices = original_choices[!original_choices %in% input$anova_Select_CategoricalVar]
-  if(length(input$anova_Select_CategoricalVar > 0)){ #if any variables selected
-    new_choices = c(new_choices, factor_choices) #add the factor choices to original
-  }else{new_choices <- new_choices}
-  
-  updatePickerInput(session,
-                    "anova_joinVar1",
-                    #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                    choices = new_choices)
+  original_choices <- input$anova_Select_multVars
+  factor_choices   <- if (length(input$anova_Select_CategoricalVar) > 0) {
+    paste0("as.factor(", input$anova_Select_CategoricalVar, ")")
+  } else character(0)
+  new_choices <- c(
+    original_choices[!original_choices %in% input$anova_Select_CategoricalVar],
+    factor_choices
+  )
+  updatePickerInput(session, "anova_joinVar1", choices = new_choices)
+  updatePickerInput(session, "anova_joinVar2", choices = new_choices)
+  updateMultiInput (session, "anova_multiInput_finalVars",
+                    choices = my_anova_choices(), selected = NULL)
 })
 
-observeEvent(input$anova_Select_multVars, {
-  updatePickerInput(session,
-                    "anova_joinVar2",
-                    #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$anova_Select_multVars)
+# ── Interaction terms (stored in rv, not a global vector) ────────────────────
+observeEvent(input$anova_join_together_button, {
+  x1 <- input$anova_joinVar1
+  x2 <- input$anova_joinVar2
+  req(nchar(x1 %||% "") > 0, nchar(x2 %||% "") > 0)
+  new_term <- paste0(x1, "*", x2)
+  if (!(new_term %in% rv$anova_interaction_terms))
+    rv$anova_interaction_terms <- c(rv$anova_interaction_terms, new_term)
 })
 
-observeEvent(input$anova_Select_CategoricalVar, {
-  original_choices = input$anova_Select_multVars #original selected terms (these terms get fed into factor and multiply as well)
-  factor_choices = vector() #initialize vector
-  for(i in seq(length(input$anova_Select_CategoricalVar))){ #for loop to add as.factor to each cat var
-    factor_choices = c(factor_choices, paste("as.factor(",input$anova_Select_CategoricalVar[i], ")", sep=""))
-  }
-  
-  new_choices = original_choices[!original_choices %in% input$anova_Select_CategoricalVar]
-  if(length(input$anova_Select_CategoricalVar > 0)){ #if any variables selected
-    new_choices = c(new_choices, factor_choices) #add the factor choices to original
-  }else{new_choices <- new_choices}
-  
-  updatePickerInput(session,
-                    "anova_joinVar2",
-                    #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                    choices = new_choices)
+# Display current interaction terms with remove buttons
+output$anova_interaction_terms_display <- renderUI({
+  if (length(rv$anova_interaction_terms) == 0)
+    return(tags$em(style = "color:#888; font-size:12px;", "No interaction terms added yet."))
+  div(
+    lapply(rv$anova_interaction_terms, function(term) {
+      tags$span(class = "anova-interaction-chip",
+        style = "display:inline-block; background:#e8eef3; border:1px solid #b8d9ef; border-radius:12px; padding:2px 8px; margin:2px; font-size:12px;",
+        term,
+        tags$a(href = "#", style = "margin-left:6px; color:#c0392b; text-decoration:none;",
+               onclick = sprintf(
+                 "Shiny.setInputValue('anova_interaction_remove', '%s', {priority: 'event'}); return false;",
+                 term),
+               icon("times"))
+      )
+    })
+  )
 })
 
-observeEvent(input$anova_Select_multVars, {
-  updatePickerInput(session,
-                    "anova_Select_CategoricalVar",
-                    #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                    choices = input$anova_Select_multVars)
+observeEvent(input$anova_interaction_remove, {
+  rv$anova_interaction_terms <- setdiff(rv$anova_interaction_terms, input$anova_interaction_remove)
+  updateMultiInput(session, "anova_multiInput_finalVars",
+                   choices = my_anova_choices(), selected = NULL)
+}, ignoreInit = TRUE)
+
+# Rebuild the "final variables" multiInput when interaction terms list changes
+observe({
+  invalidateLater(0)  # no-op; we'll trigger via observer below
 })
+observeEvent(rv$anova_interaction_terms, {
+  updateMultiInput(session, "anova_multiInput_finalVars",
+                   choices = my_anova_choices(), selected = NULL)
+}, ignoreInit = TRUE)
 
-observeEvent(input$anova_Select_multVars, {
-  updateMultiInput(session,
-                   "anova_multiInput_finalVars",
-                   #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                   choices = my_anova_choices(),
-                   selected=NULL)
-})
-
-observeEvent(input$anova_Select_CategoricalVar, {
-  updateMultiInput(session,
-                   "anova_multiInput_finalVars",
-                   #removes choice in anova_SELECT_D from inputs (basically removes the dependent var)
-                   choices = my_anova_choices(),
-                   selected=NULL)
-})
-
-#Creates multiINput in "final selection" to allow users to pick final elements for MLR
-# output$anova_multiInput_finalVars = renderUI(
-#   multiInput(inputId = "anova_multiInput_finalVars",
-#              label = "Select Final Variables for anova",
-#              selected = "",
-#              choices = my_anova_choices(),
-#              options = list(
-#                enable_search = FALSE,
-#                non_selected_header = "Add To Model:",
-#                selected_header = "In Model:"))
-# )
-
-#This event adds multiply terms to a vector and stores those values as the output
-#ex.  selectinput1: Var1, selectInput2: Var2. Press Button -> Result = "Var1*Var2"
-anova_multiply_terms <- eventReactive(input$anova_join_together_button, {
-  x1 = input$anova_joinVar1 #set x1 var
-  x2 = input$anova_joinVar2 #set x2 var
-  new_term = paste(x1, "*", x2, sep="") #paste values "x1*x2"
-  values_to_multiply_anova <<- append(values_to_multiply_anova, new_term) #add string to vector
-  return(values_to_multiply_anova)
-})
-
-#This is a variable to get around the eventReactive in anova_multiply_terms
-#If I use anova_multipl_terms directly in my_anova_choices, the multiINput will not generate until a button is pressed
-#which is unideal.  This gets around that by createding a variable outside of that button press and takes its value if pressed
-vector_of_multipled_terms_to_transfer_anova <- reactive({
-  if(input$anova_join_together_button==0){return(FALSE)} #if multiply button has not been pressed return false
-  else{return(anova_multiply_terms())}  #if button has been pressed, takes form of multiply terms
-})
-
-#This function provides the final output of values for anova to be chosen in the multiinput
-#It takes original selection, multiplied terms, and as.factor terms.
+# Final candidate variables for the model multiInput:
+# original predictors (minus categorical) + as.factor(cat) + interaction terms
 my_anova_choices <- reactive({
-  req(input$anova_Select_multVars) #requires the first variable to be created
-  #print(dbListTables(my_db())[!(dbListTables(my_db()) %in% input$join_first_table)])
-  original_choices = input$anova_Select_multVars #original selected terms (these terms get fed into factor and multiply as well)
-  factor_choices = vector() #initialize vector
-  for(i in seq(length(input$anova_Select_CategoricalVar))){ #for loop to add as.factor to each cat var
-    factor_choices = c(factor_choices, paste("as.factor(",input$anova_Select_CategoricalVar[i], ")", sep=""))
-  }
-  
-  #next block binds original choices to as.factor choices
-  #this first line removes any repeats that have been factored
-  #ex. choices = "var1, var2", var1 one selected as factor.  new_choices = "as.factor(var1), var2"
-  new_choices = original_choices[!original_choices %in% input$anova_Select_CategoricalVar]
-  if(length(input$anova_Select_CategoricalVar > 0)){ #if any variables selected
-    new_choices = c(new_choices, factor_choices) #add the factor choices to original
-  }else{new_choices <- new_choices}
-  
-  #this block adds the muliplied terms to the final list
-  #ex. choices = "var1, var2, var3".  var1 and var2 selected to multiply.  newchoies = "var1, var2, var3, var1*var2"
-  if(vector_of_multipled_terms_to_transfer_anova()!=FALSE){
-    new_choices = c(new_choices, vector_of_multipled_terms_to_transfer_anova())
-  }else{new_choices <- new_choices}
+  req(input$anova_Select_multVars)
+  original_choices <- input$anova_Select_multVars
+  factor_choices   <- if (length(input$anova_Select_CategoricalVar) > 0) {
+    paste0("as.factor(", input$anova_Select_CategoricalVar, ")")
+  } else character(0)
+  new_choices <- c(
+    original_choices[!original_choices %in% input$anova_Select_CategoricalVar],
+    factor_choices,
+    rv$anova_interaction_terms
+  )
+  new_choices
 })
 
-#
+# Switch to ANOVA Table tab when Run is pressed
 observeEvent(input$anova_run_button, {
-  updateTabsetPanel(session,
-                    "anova_tabbox",
-                    selected = "ANOVA Table")
+  updateTabsetPanel(session, "anova_tabbox", selected = "ANOVA Table")
 })
-#when perform regression button is pressed event triggers
-#this event runs all the the math for the regression
+
+# Fit the model
 anova_Output <- eventReactive(input$anova_run_button, {
-  
-  y = input$anova_Select_D # set first var y ~ stuff....
-  X = input$anova_multiInput_finalVars # "stuff" where it can be "x1 + x2 + as.factor(x3) + x4*x5 + ..."
-  #for loop to put X in a Pasteable formula form
-  phrase = "" #initalize
-  for(i in seq(length(X))){
-    if(i==length(X)){
-      phrase = paste(phrase, X[i], sep="")
-    }else(phrase = paste(phrase, X[i], "+", sep=""))
-  }
-  anova_formula = paste(y, "~", phrase, sep="") #paste together final formula for anova
-  out <- aov(as.formula(anova_formula), data=df_to_use()) #run anova
+  y <- input$anova_Select_D
+  X <- input$anova_multiInput_finalVars
+  req(length(X) >= 1)
+  phrase <- paste(X, collapse = " + ")
+  fml    <- paste(y, "~", phrase)
+  aov(as.formula(fml), data = df_to_use())
 })
 
-
-get_factors <- reactive ({
-  y = input$anova_Select_D # set first var y ~ stuff....
-  X = input$anova_multiInput_finalVars # "stuff" where it can be "x1 + x2 + as.factor(x3) + x4*x5 + ..."
-  #for loop to put X in a Pasteable formula form
-  phrase = "" #initalize
-  for(i in seq(length(X))){
-    if(i==length(X)){
-      phrase = paste(phrase, X[i], sep="")
-    }else(phrase = paste(phrase, X[i], "+", sep=""))
-  }
-  f = paste(y, "~", phrase, sep="")
-  factorstr <- as.character(formula(f))[3]
-  return(sub("\\s","",unlist(strsplit(factorstr,"[*+:]"))))
+get_factors <- reactive({
+  y <- input$anova_Select_D
+  X <- input$anova_multiInput_finalVars
+  req(length(X) >= 1)
+  factorstr <- paste(X, collapse = "+")
+  sub("\\s", "", unlist(strsplit(factorstr, "[*+:]")))
 })
+
+# ── Outputs ──────────────────────────────────────────────────────────────────
 
 output$anova_dataview <- renderPrint({
   req(input$main_column_select)
   print(df_to_use())
-}) #end output$anova_dataview
+})
 
 output$anova_table <- renderPrint({
-  aov.model = anova_Output()
+  aov.model <- anova_Output()
   print(aov.model)
   print(summary(aov.model))
-  cat("Coefficients"); cat("\n")
+  cat("Coefficients\n")
   print(aov.model$coefficients)
-}) #end output$anova_table
+})
 
 output$anova_boxPlot <- renderPlot({
-  y = input$anova_Select_D
-  X = input$anova_multiInput_finalVars
-  phrase = ""
-  for(i in seq(length(X))){
-    if(i==length(X)){
-      phrase = paste(phrase, X[i], sep="")
-    }else(phrase = paste(phrase, X[i], "+", sep=""))
-  }
-  f = paste(y, "~", phrase, sep="")
-  boxplot(as.formula(f), data=df_to_use(),
-          ylab=y, xlab=paste(X, collapse=" "))
-}) #end output$anova_boxPlot
+  y <- input$anova_Select_D
+  X <- input$anova_multiInput_finalVars
+  req(length(X) >= 1)
+  phrase <- paste(X, collapse = " + ")
+  f <- paste(y, "~", phrase)
+  boxplot(as.formula(f), data = df_to_use(),
+          ylab = y, xlab = paste(X, collapse = " "))
+})
 
 output$anova_residualPlot <- renderPlot({
   aov.model <- anova_Output()
-  pv <- (ad.test(aov.model$residuals)$p.value)
-  layout(matrix(c(1,2,3,4), 2, 2, byrow = TRUE))
-  hist(aov.model$residuals, col="cyan", main=paste("Anderson Darling P-value= ", round(pv,4)))
-  plot(aov.model$fitted, aov.model$residuals); abline(h=0, col="red")
-  plot(aov.model, which=2)
+  pv <- ad.test(aov.model$residuals)$p.value
+  layout(matrix(c(1, 2, 3, 4), 2, 2, byrow = TRUE))
+  hist(aov.model$residuals, col = "cyan",
+       main = paste("Anderson-Darling p =", round(pv, 4)))
+  plot(aov.model$fitted, aov.model$residuals); abline(h = 0, col = "red")
+  plot(aov.model, which = 2)
   plot(aov.model$residuals)
-}) #end output$anova_residualPlot
+})
 
 output$anova_turkey <- renderPrint({
   aov.model <- anova_Output()
   out <- HSD.test(aov.model, get_factors(), " ")
   print(out)
-}) #end output$anova_turkey
+})
 
 output$anova_TurkeyPlot <- renderPlot({
   aov.model <- anova_Output()
   out <- HSD.test(aov.model, get_factors())
-  par(cex=1, mar=c(3,8,1,1))
-  bar.group(out$groups, horiz=T, col="cyan",
-            xlim=c(0, max(out$means[,1]*1.2)), las=1)
-}) #end output$anova_TurkeyPlot
-
-output$anova_turkey2 <- renderPrint({
-  aov.model <- anova_Output()
-  out <- TukeyHSD(aov.model, data=df_to_use())
-  print(out)
-}) #end output$anova_turkey2
-
-output$anova_TurkeyPlot2 <- renderPlot({
-  aov.model <- anova_Output()
-  out <- TukeyHSD(aov.model, data=df_to_use())
-  plot(out)
-}) #end output$anova_TurkeyPlot2
+  par(cex = 1, mar = c(3, 8, 1, 1))
+  bar.group(out$groups, horiz = TRUE, col = "cyan",
+            xlim = c(0, max(out$means[, 1] * 1.2)), las = 1)
+})
 
 output$anova_effect_size <- renderPrint({
   aov.model <- anova_Output()
-  eta_squared(aov.model)
+  print(eta_squared(aov.model))
 })
 
 output$anova_shapiro <- renderPrint({
   aov.model <- anova_Output()
-  shapiro.test(aov.model$residuals)
+  print(shapiro.test(aov.model$residuals))
 })
 
 output$anova_levene <- renderPrint({
-  y_var <- input$anova_Select_D
+  y_var  <- input$anova_Select_D
   x_vars <- input$anova_multiInput_finalVars
   req(length(x_vars) >= 1)
   f <- as.formula(paste(y_var, "~", paste(x_vars, collapse = "+")))
-  levene_test(df_to_use(), f)
+  print(levene_test(df_to_use(), f))
 })

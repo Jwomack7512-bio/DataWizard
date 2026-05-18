@@ -67,16 +67,22 @@ source("ui/Graphing_violinplotUI.R")
 source("ui/Graphing_lineplotUI.R")
 source("ui/Graphing_histogramUI.R")
 source("ui/Graphing_barplotUI.R")
+source("ui/Graphing_hubUI.R")
 source("ui/datamanagementUI.R")
 source("ui/tableOneUI.R")
 source("ui/ST_ttestUI.R")
 source("ui/ST_chisquaredUI.R")
 source("ui/ST_wilcoxUI.R")
+source("ui/Stat_kruskalUI.R")
+source("ui/Stat_twoway_anovaUI.R")
+source("ui/Stat_correlationUI.R")
+source("ui/Stat_varianceUI.R")
 #source("ui/documentationUI.R")
 source("ui/contributionsUI.R")
 source("ui/ST_multLinearRegressionUI.R")
 source("ui/ST_LogRegUI.R")
 source("ui/ST_anovaUI.R")
+source("ui/Stat_hubUI.R")
 source("ui/ST_survival_KM_UI.R")
 source("ui/coxUI.R")
 source("ui/descriptive_stats.R")
@@ -122,20 +128,8 @@ ui <- dashboardPage(skin = 'blue',
                         ),
                         menuItem("Data Processing", tabName = "TAB_DATAVIEW"),
                         menuItem("Data Summary", tabName = "TAB_DATASUMMARY", icon = icon("table")),
-                        menuItem("Graphing", tabName = "TAB_GRAPHING", icon = icon("chart-area"),
-                                 menuSubItem("Scatter Plot", tabName = 'TAB_SCATTER', icon = icon('braille')),
-                                 menuSubItem("Histogram", tabName = 'TAB_HISTOGRAM', icon = icon("chart-bar")),
-                                 menuSubItem("BoxPlot", tabName = "TAB_BOXPLOT", icon = icon("box")),
-                                 menuSubItem("Violin Plot", tabName = "TAB_VIOLIN"),
-                                 menuSubItem("Line Plot", tabName = "TAB_LINEPLOT", icon = icon('line-chart')),
-                                 menuSubItem("Bar Chart", tabName = "TAB_BARPLOT")
-                        ),
-                        menuItem("Descriptive Statistics", tabName = "TAB_TABLEONE"),
-                        menuItem("Statistical Testing", tabName = "TAB_UNIVARSTAT",
-                                 menuSubItem("t-test", tabName = "TAB_TTEST", icon = NULL),
-                                 menuSubItem("Chi-squared", tabName = "TAB_CHISQUARED", icon = NULL),
-                                 menuSubItem("Wilcox", tabName = "TAB_WILCOX", icon = NULL),
-                                 menuSubItem("Anova", tabName = "TAB_ANOVA", icon = NULL)),
+                        menuItem("Graphing", tabName = "TAB_GRAPHING", icon = icon("chart-area")),
+                        menuItem("Statistical Testing", tabName = "TAB_STATISTICS", icon = icon("flask")),
                         menuItem("Fit Models", tabName = "TAB_MULTIVARSTAT",
                                  menuSubItem("Linear Regression", tabName = "TAB_MLR")
                                  ,menuSubItem("Logistic Regression", tabName = "TAB_LogReg")
@@ -165,19 +159,10 @@ ui <- dashboardPage(skin = 'blue',
                                TAB_CreateDatabase,
                                TAB_DATAVIEW,
                                SUBTAB_DATASUMMARY,
-                               SUBTAB_SCATTER,
-                               SUBTAB_BOXPLOT,
-                               SUBTAB_VIOLIN,
-                               SUBTAB_LINEPLOT,
-                               SUBTAB_HISTOGRAM,
-                               SUBTAB_BARPLOT,
-                               SUBTAB_TABLEONE,
-                               SUBTAB_TTEST,
-                               SUBTAB_CHISQUARED,
-                               SUBTAB_WILCOX,
+                               TAB_GRAPHING_HUB,
+                               TAB_STATISTICS_HUB,
                                SUBTAB_MLR,
                                SUBTAB_LOGREG,
-                               SUBTAB_ANOVA,
                                TAB_KAPLAN_MEIER,
                                TAB_COX_SURVIVAL,
                                TAB_Contributions)

@@ -6,7 +6,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_SCATTER <- tabItem(tabName = "TAB_SCATTER",
+SCATTER_CONTENT <- tagList(
 
   # Hidden inputs kept for server backward-compatibility
   shinyjs::hidden(
@@ -31,6 +31,8 @@ SUBTAB_SCATTER <- tabItem(tabName = "TAB_SCATTER",
     ),
     div(class = "dp-toolbar-sep"),
     div(class = "dp-toolbar-right",
+      actionButton("scatter_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn"),
       dropdownButton(
         size = "xs", circle = FALSE, status = "default",
         icon = icon("download"), label = "Export", right = TRUE,
@@ -344,4 +346,5 @@ SUBTAB_SCATTER <- tabItem(tabName = "TAB_SCATTER",
     jqui_resizable(plotOutput(outputId = "ScatterPlot"))
   )
 
-) # end tabItem
+) # end SCATTER_CONTENT
+SUBTAB_SCATTER <- tabItem(tabName = "TAB_SCATTER", SCATTER_CONTENT)

@@ -5,7 +5,7 @@
 #  ZSPH/MCW, Milwaukee, WI, USA
 #-------------------------------------------------------------------------
 
-SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT",
+LINEPLOT_CONTENT <- tagList(
 
   # Hidden backward-compat inputs
   shinyjs::hidden(
@@ -39,7 +39,9 @@ SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT",
         ),
         downloadBttn("downloadLine", label = "Download",
                      style = "unite", color = "primary", size = "sm")
-      )
+      ),
+      actionButton("lineplot_save_to_gallery", "Save to Gallery",
+                   icon = icon("plus"), class = "dp-tb-btn")
     )
   ),
 
@@ -181,4 +183,5 @@ SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT",
     jqui_resizable(plotOutput(outputId = "LinePlot"))
   )
 
-) # end tabItem
+) # end LINEPLOT_CONTENT
+SUBTAB_LINEPLOT <- tabItem(tabName = "TAB_LINEPLOT", LINEPLOT_CONTENT)
