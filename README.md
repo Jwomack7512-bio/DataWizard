@@ -1,42 +1,55 @@
 # DataWizard
-R shiny application user perform plotting and statistical analysis. This tool includes plotting options for:
-- scatterplot
-- histogram
-- boxplot
-- violinplot
-- barplot
 
-This tool provides a variety of statistical testing (and hows all the steps and relevant graphs) for ttest, wilcoxin, and chi-squared tests. Lastly, this tool allows the user to perform multiple linear regression, logistic regression, anova testing, and survival analysis.
-The application can be accessed online at https://jwomack7512.shinyapps.io/DataWizard/. 
+DataWizard is an R/Shiny application for exploring data, making plots, and running statistical tests without writing code.
 
-## Launch BioMMe directly from R 
-**Step 1: Install R and RStudio**
+**[Try it in your browser](https://jwomack7512.shinyapps.io/DataWizard/)**
 
-Before running the app you will need to have R and RStudio installed (tested with R 4.1.1 and RStudio 1.4.1717).  
-Please check CRAN (<a href="https://cran.r-project.org/" target="_blank">https://cran.r-project.org/</a>) for the installation of R.  
-Please check <a href="https://www.rstudio.com/" target="_blank">https://www.rstudio.com/</a> for the installation of RStudio.  
+![Box plot of the iris dataset in DataWizard](docs/images/boxplot.png)
 
-**Step 2: Install the R Shiny package and other packages required by shinyCircos**
+## What it does
 
-Start an R session using RStudio and run these lines:  
-```
-load.lib<-c("shinydashboard", "shinydashboardPlus", "shiny","ggplot2","gridExtra","shinythemes",
-             "shinyWidgets","shinyjs","DT","tidyverse","dplyr","rhandsontable","data.table","ggpmisc",
-             "plotly","colourpicker","shinyBS","tableone","bsplus","readxl","vcd",
-             "survival","survMisc","gplots","survminer","cmprsk","dynpred", 
-             "reshape2","RColorBrewer", "forestplot", "sjPlot", "sjmisc",
-             "sjlabelled", "nortest", "agricolae", "shinyjqui", "finalfit", "survival",
-             "gtsummary")
+| Area | Included |
+| --- | --- |
+| **Data** | Import CSV, text, and Excel files; filter, sort, edit, and transform; download the result |
+| **Plots** | Scatter, line, histogram, box, violin, bar, and forest plots |
+| **Group comparisons** | t-test, Wilcoxon, and chi-squared tests, with the steps and supporting graphs shown |
+| **Models** | Multiple linear regression, logistic regression, and ANOVA |
+| **Survival analysis** | Kaplan-Meier curves and Cox regression |
+| **Tables** | Summary statistics tables |
 
-install.lib<-load.lib[!load.lib %in% installed.packages()]
-for(lib in install.lib) install.packages(lib,dependencies=TRUE)
-sapply(load.lib,require,character=TRUE)          
-```
+## Run it yourself
 
-**Step 3: Start the app** 
+1. Install [R](https://cran.r-project.org/) and, optionally, [RStudio](https://posit.co/download/rstudio-desktop/).
+2. Download or clone this repository.
+3. Install the required packages:
 
-Download the zip file of code for this application from Github. Start an R session using RStudio, navigate to the downloaded unziped folder and run these lines:  
-```
-shiny::runApp()  
-```
-If you open the "ui.R" or "server.R" scripts in Rstudio, you will notice a "Run App" button at the top right of the script screen that can also be used to run the application.
+   ```r
+   packages <- c(
+     "agricolae", "bsplus", "cmprsk", "colourpicker", "data.table", "dplyr",
+     "DT", "finalfit", "forestplot", "ggplot2", "ggpmisc", "gplots",
+     "gridExtra", "gtsummary", "nortest", "plotly", "RColorBrewer", "readxl",
+     "reshape2", "rhandsontable", "shiny", "shinyBS", "shinydashboard",
+     "shinydashboardPlus", "shinyjqui", "shinyjs", "shinythemes",
+     "shinyWidgets", "sjlabelled", "sjmisc", "sjPlot", "survival", "survminer",
+     "tableone", "tidyverse", "vcd"
+   )
+   install.packages(setdiff(packages, rownames(installed.packages())))
+   ```
+
+   Two more packages were removed from CRAN in 2026, so install their last released versions from the CRAN archive. On Windows this may need [Rtools](https://cran.r-project.org/bin/windows/Rtools/).
+
+   ```r
+   install.packages("remotes")
+   remotes::install_version("dynpred", "0.1.2")
+   remotes::install_version("survMisc", "0.5.6")
+   ```
+
+4. From the project folder, start the app:
+
+   ```r
+   shiny::runApp()
+   ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
